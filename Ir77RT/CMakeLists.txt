@@ -18,6 +18,8 @@ target_include_directories(Ir77RT
     ${CMAKE_CURRENT_SOURCE_DIR}/interface
     ${CMAKE_CURRENT_SOURCE_DIR}/runtime
     ${CMAKE_CURRENT_SOURCE_DIR}/server
+    ${CMAKE_CURRENT_SOURCE_DIR}/types
+    ${CMAKE_CURRENT_SOURCE_DIR}/variable
 )
 
 target_compile_features(Ir77RT PRIVATE cxx_std_20)

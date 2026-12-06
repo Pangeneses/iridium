@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "../interface/IIr77GUID.hpp"
@@ -30,7 +31,6 @@ inline Ir77GUID GUIDIr77NotConfigured{(static_cast<unsigned __int128>(0x36D19823
 inline Ir77GUID GUIDIr77AlreadyConfigure{(static_cast<unsigned __int128>(0xC11449FCD86841D3) << 64) | 0xB27EE6CA72EA11CC};
 inline Ir77GUID GUIDIr77ImproperlyConfiged{(static_cast<unsigned __int128>(0xC4246620B9FF4A96) << 64) | 0xB5D65EF203C0E881};
 inline Ir77GUID GUIDIr77ProperlyConfigured{(static_cast<unsigned __int128>(0xDF9D797ECE424C6E) << 64) | 0x953E7103CE45E269};
-inline Ir77GUID GUIDIr77MPVMError{(static_cast<unsigned __int128>(0x4AC74417AEBD4E10) << 64) | 0xAA81D76E97FBBCAA};
 inline Ir77GUID GUIDIr77OutOfMemory{(static_cast<unsigned __int128>(0x39043756CA274E8B) << 64) | 0x9BB664363443CF9A};
 inline Ir77GUID GUIDIr77OutOfRange{(static_cast<unsigned __int128>(0xC1A1E9E65B694A8A) << 64) | 0xBFF2951F514A651B};
 inline Ir77GUID GUIDIr77KeyNotFound{(static_cast<unsigned __int128>(0xC8A81C3EA4754185) << 64) | 0x9AFC4EB0144CE6E2};
@@ -48,6 +48,7 @@ inline Ir77GUID GUIDIr77ProcessNotFound{(static_cast<unsigned __int128>(0xAF0166
 inline Ir77GUID GUIDIr77ProcessNotComplete{(static_cast<unsigned __int128>(0x517EA2D3961F4AD9) << 64) | 0x9748754CE55A52C8};
 inline Ir77GUID GUIDIr77ProcessComplete{(static_cast<unsigned __int128>(0xE5912CF9AE514335) << 64) | 0x888FBF17B648EB28};
 inline Ir77GUID GUIDIr77ImageNotLoaded{(static_cast<unsigned __int128>(0xA169E9E2E8D44C55) << 64) | 0xAD33E5C1FBC388FF};
+inline Ir77GUID GUIDIr77MPVMError{(static_cast<unsigned __int128>(0x4AC74417AEBD4E10) << 64) | 0xAA81D76E97FBBCAA};
 inline Ir77GUID GUIDIr77MPVMFailed{(static_cast<unsigned __int128>(0x0A23A540031D4394) << 64) | 0x836400DC585AA362};
 inline Ir77GUID GUIDIr77MPVMSucceeded{(static_cast<unsigned __int128>(0xAB7C4D183BAB45BC) << 64) | 0x8B96A1407CA08A43};
 inline Ir77GUID GUIDIr77DirDoesntExist{(static_cast<unsigned __int128>(0xC80CC92B771441A8) << 64) | 0x9471E17CD874F0AE};
@@ -79,17 +80,27 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) {
-        uid.reset(reinterpret_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
+        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
         t = m_enlisted;
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) {
+    std::shared_ptr<IIr77Return const> Delist(std::shared_ptr<IIr77Return const>& condition) {
+        m_valid = false;
+
+        m_invalidation_condition = condition;
+
+        m_delisted = std::chrono::system_clock::now();
+
+        return nullptr;
+    }
+
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -144,13 +155,12 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
     Ir77GUID QueryInterface(Ir77GUID iid, std::shared_ptr<void>& obj) {
         static Ir77GUID s_enlisted{(static_cast<unsigned __int128>(0xC052EA89334C43AE) << 64) | 0x9F976D7E354FC406};
         static Ir77GUID s_dictionary{(static_cast<unsigned __int128>(0xEDA0BCD07ED54DE1) << 64) | 0xA97AD08DAA70563B};
-        static Ir77GUID s_mpvm{(static_cast<unsigned __int128>(0x9347D36C009246A9) << 64) | 0x93ADB344A22135D2};
 
         if (iid == s_enlisted)
             obj = std::shared_ptr<IIr77Enlisted>(shared_from_this(), static_cast<IIr77Enlisted*>(this));
         else if (iid == s_dictionary)
             obj = std::shared_ptr<IIr77Dictionary>(shared_from_this(), static_cast<IIr77Dictionary*>(this));
-        else if (iid == s_mpvm)
+        else if (iid == GUIDIr77RETURN)
             obj = std::shared_ptr<IDIr77Return>(shared_from_this(), static_cast<IDIr77Return*>(this));
         else
             return GUIDQueryFailed;
@@ -162,9 +172,26 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
    public:
     IIr77GUID const* Collection() const { return const_cast<IIr77GUID*>(static_cast<IIr77GUID const*>(&GUIDIr77RETURN)); }
 
-    IIr77GUID const* Member(std::string const& member) const { return m_index.at(member); }
+    // the GUID registered under a name -- throws std::out_of_range when the name isn't in this dictionary
+    IIr77GUID const* Member(std::string const& member) const {
+        auto found = m_index.find(member);
+
+        if (found == m_index.end()) throw std::out_of_range{"IDIr77Return: unknown member '" + member + "'"};
+
+        return found->second;
+    }
 
     std::map<std::string, IIr77GUID const*> const& Index() const { return m_index; }
+
+    // the name a GUID is registered under -- throws std::out_of_range when the GUID isn't in this dictionary
+    std::string const& Name(IIr77GUID const& uid) const {
+        for (auto const& [name, member] : m_index)
+            if (*member == uid) return name;
+
+        std::string str{};
+        uid.ToString(str);
+        throw std::out_of_range{"IDIr77Return: unknown GUID " + str};
+    }
 
     // ── Data ─────────────────────────────────────────────────────
    private:
@@ -180,7 +207,7 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
 
     bool m_valid{true};
 
-    std::shared_ptr<IIr77Return> m_invalidation_condition{nullptr};
+    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
 
     std::map<std::string, IIr77GUID const*> m_index{
         {"GUIDIr77RETURN", &GUIDIr77RETURN},
@@ -193,13 +220,13 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         {"GUIDIr77InvalidArgument", &GUIDIr77InvalidArgument},
         {"GUIDIr77ValidArgument", &GUIDIr77ValidArgument},
         {"GUIDIr77OperationFailed", &GUIDIr77OperationFailed},
-        {"GUIDIr77OperatorConflic", &GUIDIr77OperationConflict},
+        {"GUIDIr77OperationConflict", &GUIDIr77OperationConflict},
         {"GUIDIr77OperationSucceeded", &GUIDIr77OperationSucceeded},
         {"GUIDIr77InvalidOperation", &GUIDIr77InvalidOperation},
         {"GUIDIr77NotConfigured", &GUIDIr77NotConfigured},
         {"GUIDIr77AlreadyConfigure", &GUIDIr77AlreadyConfigure},
         {"GUIDIr77ImproperlyConfiged", &GUIDIr77ImproperlyConfiged},
-        {"GUIDIr77ProperlyConfigur", &GUIDIr77ProperlyConfigured},
+        {"GUIDIr77ProperlyConfigured", &GUIDIr77ProperlyConfigured},
         {"GUIDIr77MPVMError", &GUIDIr77MPVMError},
         {"GUIDIr77OutOfMemory", &GUIDIr77OutOfMemory},
         {"GUIDIr77OutOfRange", &GUIDIr77OutOfRange},
@@ -227,7 +254,7 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         {"GUIDIr77FileDoesntExist", &GUIDIr77FileDoesntExist},
         {"GUIDIr77FileAlreadyExist", &GUIDIr77FileAlreadyExist},
         {"GUIDIr77FileHandleOpen", &GUIDIr77FileHandleOpen},
-        {"GUIDIr77FileBadFormattin", &GUIDIr77FileBadFormatting},
+        {"GUIDIr77FileBadFormatting", &GUIDIr77FileBadFormatting},
     };
 };
 

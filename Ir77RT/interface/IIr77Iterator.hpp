@@ -20,7 +20,7 @@ typedef struct IIr77Iterator : virtual public IIr77Enlisted {
 
     virtual std::shared_ptr<IIr77Return const> IttBegin() = 0;
 
-    virtual std::shared_ptr<IIr77Return const> IttMove(std::int32_t& mov) = 0;
+    virtual std::shared_ptr<IIr77Return const> IttMove(std::int32_t const& mov) = 0;
 
     virtual std::shared_ptr<IIr77Return const> IttAt(std::uint32_t const& at) = 0;
 

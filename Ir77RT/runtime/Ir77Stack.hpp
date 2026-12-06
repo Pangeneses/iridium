@@ -86,7 +86,7 @@ class Ir77Stack : public Ir77Enlisted, public IIr77Stack, public std::enable_sha
     std::shared_ptr<IIr77Return const> PushOperation(Ir77Operation operation) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_sealed) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Stack has been sealed.");
 
         m_data->push_back(operation);
 
@@ -96,11 +96,11 @@ class Ir77Stack : public Ir77Enlisted, public IIr77Stack, public std::enable_sha
     std::shared_ptr<IIr77Return const> SealStack() {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_sealed) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Stack has been sealed.");
 
         m_sealed = true;
 
-        return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+        return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
     std::shared_ptr<IIr77Return const> IsSealed() const {
@@ -149,6 +149,22 @@ class Ir77Stack : public Ir77Enlisted, public IIr77Stack, public std::enable_sha
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
+    std::shared_ptr<IIr77Return const> SetAccess(IsLocking const& access) {
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        m_access = access;
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
+    }
+
+    std::shared_ptr<IIr77Return const> GetAccess(IsLocking& access) const {
+        access = m_access;
+
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
+    }
+
     std::shared_ptr<IIr77Return const> InvalidateStack(std::shared_ptr<IIr77Return const>& condition) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
@@ -174,12 +190,11 @@ class Ir77Stack : public Ir77Enlisted, public IIr77Stack, public std::enable_sha
     }
 
     std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const {
-        if (!m_valid)
-            return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+        condition = m_invalidation_condition;
 
-        else
-            condition = m_invalidation_condition;
-        return Ir77RETURN<Ir77True>();
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        return Ir77RETURN<Ir77False>();
     }
 
    public:
@@ -223,31 +238,19 @@ class Ir77Stack : public Ir77Enlisted, public IIr77Stack, public std::enable_sha
 
     // ── Data ─────────────────────────────────────────────────────
    private:
-    Ir77GUID m_enlisted_uuid{};
-
-    std::chrono::system_clock::time_point m_enlisted{};
-
-    std::chrono::system_clock::time_point m_delisted{};
-
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
-
-    std::string m_message{""};
-
-    bool m_valid{true};
-
     bool m_sealed{false};
 
     std::vector<std::shared_ptr<Ir77Fitt>> m_forward_iterators{};
 
     std::vector<std::shared_ptr<Ir77Ritt>> m_reverse_iterators{};
 
-    std::shared_ptr<std::vector<Ir77Operation>> m_data{};
+    std::shared_ptr<std::vector<Ir77Operation>> m_data{std::make_shared<std::vector<Ir77Operation>>()};
+
+    IsLocking m_access{IsLocking::WriteAlso};
 
     OperandState m_state = OperandState::Wait;
 
     std::vector<std::shared_ptr<IIr77Operand const>> m_locked;
-
-    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

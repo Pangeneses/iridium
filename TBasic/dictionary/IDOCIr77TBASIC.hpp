@@ -3,6 +3,7 @@
 #include <chrono>
 #include <map>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "../../Ir77RT/dictionary/IDIIr77MPVM.hpp"
@@ -53,12 +54,12 @@ class IDOCIr7TBASIC : public Ir77Enlisted, public IIr77Dictionary, public std::e
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDOCIr7TBASIC>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDOCIr7TBASIC>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -83,9 +84,26 @@ class IDOCIr7TBASIC : public Ir77Enlisted, public IIr77Dictionary, public std::e
    public:
     IIr77GUID const* Collection() const { return const_cast<IIr77GUID*>(static_cast<IIr77GUID const*>(&GUIDOCIr7TBASIC)); }
 
-    IIr77GUID const* Member(std::string const& member) const { return m_index.at(member); }
+    // the GUID registered under a name -- throws std::out_of_range when the name isn't in this dictionary
+    IIr77GUID const* Member(std::string const& member) const {
+        auto found = m_index.find(member);
+
+        if (found == m_index.end()) throw std::out_of_range{"IDOCIr7TBASIC: unknown member '" + member + "'"};
+
+        return found->second;
+    }
 
     std::map<std::string, IIr77GUID const*> const& Index() const { return m_index; }
+
+    // the name a GUID is registered under -- throws std::out_of_range when the GUID isn't in this dictionary
+    std::string const& Name(IIr77GUID const& uid) const {
+        for (auto const& [name, member] : m_index)
+            if (*member == uid) return name;
+
+        std::string str{};
+        uid.ToString(str);
+        throw std::out_of_range{"IDOCIr7TBASIC: unknown GUID " + str};
+    }
 
    private:
     std::map<std::string, IIr77GUID const*> m_index{

@@ -4,7 +4,7 @@
 
 namespace NSIr77RT {
 
-typedef enum class Ir77MPVMOPType : unsigned int {
+typedef enum class Ir77VARType : unsigned int {
     Ir77Object,
     Ir77UUID = 1,
     Ir77Boolean = 2,
@@ -31,22 +31,22 @@ typedef enum class Ir77MPVMOPType : unsigned int {
     Ir77CollectObject = 23,
     Ir77CollectEnlisted = 24,
     Ir77RetVar = 25,
-} Ir77MPVMOPType;
+} Ir77VARType;
 
 template <typename T>
-struct IIr77MPVMOP : public IIr77Enlisted {
-    IIr77MPVMOP() = default;
+struct IIr77VAR : virtual public IIr77Enlisted {
+    IIr77VAR() = default;
 
     virtual void Set(T::type in) = 0;
 
     virtual T::type Get() = 0;
 
-    virtual Ir77MPVMOPType RAWType() = 0;
+    virtual Ir77VARType RAWType() = 0;
 
-    virtual ~IIr77MPVMOP() = default;
+    virtual ~IIr77VAR() = default;
 };
 
 template <typename T>
-using PIr77MPVMOP = IIr77MPVMOP<T>*;
+using PIr77VAR = IIr77VAR<T>*;
 
 }  // namespace NSIr77RT

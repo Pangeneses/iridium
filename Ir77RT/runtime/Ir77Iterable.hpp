@@ -73,7 +73,7 @@ class Ir77Iterable : public Ir77Enlisted, public IIr77Iterable, public std::enab
 
     bool IsTypeOf(Ir77TypeEnum const& type) { return m_type == type; }
 
-    bool IsBefore() const { return m_at == -1; }
+    bool IsBefore() const { return m_at == UINT32_MAX; }
 
     bool Begin() {
         m_at = 0;
@@ -90,7 +90,7 @@ class Ir77Iterable : public Ir77Enlisted, public IIr77Iterable, public std::enab
     }
 
     bool Previous() {
-        if (m_at == -1) return false;
+        if (m_at == UINT32_MAX) return false;
 
         m_at--;
 
@@ -102,7 +102,7 @@ class Ir77Iterable : public Ir77Enlisted, public IIr77Iterable, public std::enab
     bool IsAfter() const { return m_at == m_data->size(); }
 
     std::shared_ptr<IIr77Enlisted const> Current() const {
-        if (m_at == -1 || m_at == m_data->size())
+        if (m_at == UINT32_MAX || m_at == m_data->size())
             return nullptr;
 
         else
@@ -118,11 +118,11 @@ class Ir77Iterable : public Ir77Enlisted, public IIr77Iterable, public std::enab
     }
 
    private:
-    Ir77TypeEnum m_type;
+    Ir77TypeEnum m_type{Ir77Type_Empty};
 
-    std::shared_ptr<std::vector<std::shared_ptr<IIr77Enlisted>>> m_data{};
+    std::shared_ptr<std::vector<std::shared_ptr<IIr77Enlisted>>> m_data{std::make_shared<std::vector<std::shared_ptr<IIr77Enlisted>>>()};
 
     uint32_t m_at{0};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

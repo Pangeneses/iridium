@@ -67,278 +67,278 @@ class Ir77Basic : public Ir77Enlisted, public IIr77Dispatch, public std::enable_
 
         m_patch->AddOperation({GUIDOPIr77AlphaNumeric, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_alpha_numeric->Assign(rhs, lhs);
+                                  return m_alpha_numeric->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77AlphaNumeric, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_alpha_numeric->Get(rhs, lhs);
+                                  return m_alpha_numeric->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77AlphaNumeric, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_alpha_numeric->Equal(rhs, lhs);
+                                  return m_alpha_numeric->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77AlphaNumeric, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_alpha_numeric->Not(rhs, lhs);
+                                  return m_alpha_numeric->Not(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Assign(rhs, lhs);
+                                  return m_numeric->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Get(rhs, lhs);
+                                  return m_numeric->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Equal(rhs, lhs);
+                                  return m_numeric->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Not(rhs, lhs);
+                                  return m_numeric->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Lesser(rhs, lhs);
+                                  return m_numeric->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Numeric, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_numeric->Greater(rhs, lhs);
+                                  return m_numeric->Greater(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Assign(rhs, lhs);
+                                  return m_uid->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Get(rhs, lhs);
+                                  return m_uid->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Equal(rhs, lhs);
+                                  return m_uid->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Not(rhs, lhs);
+                                  return m_uid->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Lesser(rhs, lhs);
+                                  return m_uid->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Greater(rhs, lhs);
+                                  return m_uid->Greater(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77UID, GUIDOCIr77Generate},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_uid->Generate(rhs, lhs);
+                                  return m_uid->Generate(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Assign(rhs, lhs);
+                                  return m_mmm->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Get(rhs, lhs);
+                                  return m_mmm->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Equal(rhs, lhs);
+                                  return m_mmm->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Not(rhs, lhs);
+                                  return m_mmm->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Lesser(rhs, lhs);
+                                  return m_mmm->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMM, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmm->Greater(rhs, lhs);
+                                  return m_mmm->Greater(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Assign(rhs, lhs);
+                                  return m_chrono->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Get(rhs, lhs);
+                                  return m_chrono->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Equal(rhs, lhs);
+                                  return m_chrono->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Not(rhs, lhs);
+                                  return m_chrono->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Lesser(rhs, lhs);
+                                  return m_chrono->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Greater(rhs, lhs);
+                                  return m_chrono->Greater(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77CHRONO, GUIDOCIr77Current},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_chrono->Current(rhs, lhs);
+                                  return m_chrono->Current(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Assign(rhs, lhs);
+                                  return m_mmddyyyy->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Get(rhs, lhs);
+                                  return m_mmddyyyy->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Equal(rhs, lhs);
+                                  return m_mmddyyyy->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Not(rhs, lhs);
+                                  return m_mmddyyyy->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Lesser(rhs, lhs);
+                                  return m_mmddyyyy->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Greater(rhs, lhs);
+                                  return m_mmddyyyy->Greater(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MMDDYYYY, GUIDOCIr77Current},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_mmddyyyy->Current(rhs, lhs);
+                                  return m_mmddyyyy->Current(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Assign(rhs, lhs);
+                                  return m_hhmmss->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Get(rhs, lhs);
+                                  return m_hhmmss->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Equal(rhs, lhs);
+                                  return m_hhmmss->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Not(rhs, lhs);
+                                  return m_hhmmss->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Lesser(rhs, lhs);
+                                  return m_hhmmss->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Greater(rhs, lhs);
+                                  return m_hhmmss->Greater(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77HHMMSS, GUIDOCIr77Current},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hhmmss->Current(rhs, lhs);
+                                  return m_hhmmss->Current(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77MaxPath, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_maxpath->Assign(rhs, lhs);
+                                  return m_maxpath->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MaxPath, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_maxpath->Get(rhs, lhs);
+                                  return m_maxpath->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MaxPath, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_maxpath->Equal(rhs, lhs);
+                                  return m_maxpath->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77MaxPath, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_maxpath->Not(rhs, lhs);
+                                  return m_maxpath->Not(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77SysID, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_sysid->Assign(rhs, lhs);
+                                  return m_sysid->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77SysID, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_sysid->Get(rhs, lhs);
+                                  return m_sysid->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77SysID, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_sysid->Equal(rhs, lhs);
+                                  return m_sysid->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77SysID, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_sysid->Not(rhs, lhs);
+                                  return m_sysid->Not(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Assign(rhs, lhs);
+                                  return m_hex->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Get(rhs, lhs);
+                                  return m_hex->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Equal(rhs, lhs);
+                                  return m_hex->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Not(rhs, lhs);
+                                  return m_hex->Not(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Lesser},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Lesser(rhs, lhs);
+                                  return m_hex->Lesser(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77Hex, GUIDOCIr77Greater},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_hex->Greater(rhs, lhs);
+                                  return m_hex->Greater(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77TextBlobA, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_a->Assign(rhs, lhs);
+                                  return m_textblob_a->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobA, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_a->Get(rhs, lhs);
+                                  return m_textblob_a->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobA, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_a->Equal(rhs, lhs);
+                                  return m_textblob_a->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobA, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_a->Not(rhs, lhs);
+                                  return m_textblob_a->Not(lhs, rhs);
                               });
 
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Assign},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_w->Assign(rhs, lhs);
+                                  return m_textblob_w->Assign(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Get},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_w->Get(rhs, lhs);
+                                  return m_textblob_w->Get(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Equal},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_w->Equal(rhs, lhs);
+                                  return m_textblob_w->Equal(lhs, rhs);
                               });
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Not},
                               [this](std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) -> std::shared_ptr<IIr77Return const> {
-                                  return m_textblob_w->Not(rhs, lhs);
+                                  return m_textblob_w->Not(lhs, rhs);
                               });
     }
 
@@ -387,6 +387,10 @@ class Ir77Basic : public Ir77Enlisted, public IIr77Dispatch, public std::enable_
     std::shared_ptr<IIr77Return const> Dispatch(std::shared_ptr<IIr77Stack const>& stack) { return m_patch->Forward(stack); }
 
     std::shared_ptr<IIr77Return const> Factory(std::shared_ptr<IIr77GUID const>& uid, std::shared_ptr<IIr77Enlisted>& obj, std::uint64_t& id) {
+        obj = nullptr;
+
+        if (!uid) return Ir77RETURN<Ir77InvalidArgument>(this, "Factory: no operand type.");
+
         if (id == CREATE_NEW) id = random_u64();
 
         if (*uid == GUIDOPIr77AlphaNumeric) {
@@ -437,6 +441,8 @@ class Ir77Basic : public Ir77Enlisted, public IIr77Dispatch, public std::enable_
             m_textblob_w_map.emplace(id, std::make_shared<Ir77TextBlobW>());
             obj = std::dynamic_pointer_cast<IIr77Enlisted>(m_textblob_w_map.at(id));
         }
+
+        if (!obj) return Ir77RETURN<Ir77InvalidArgument>(this, "Factory: unknown operand type.");
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -490,22 +496,7 @@ class Ir77Basic : public Ir77Enlisted, public IIr77Dispatch, public std::enable_
     }
 
    private:
-    Ir77GUID m_enlisted_uuid{};
-
-    std::chrono::system_clock::time_point m_enlisted{};
-
-    std::chrono::system_clock::time_point m_delisted{};
-
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
-
-    std::string m_message{""};
-
-    bool m_valid{true};
-
     bool m_sealed{false};
-
-    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
-
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
 
     std::string m_tag_text{'\0'};

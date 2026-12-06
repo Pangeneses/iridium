@@ -49,8 +49,21 @@ template <typename T>
 std::shared_ptr<T> QueryAs(Ir77GUID iid, IIr77Enlisted* obj) {
     std::shared_ptr<void> iface{};
 
+    if (!obj) return nullptr;
+
     if (obj->QueryInterface(iid, iface) != GUIDQuerySucceeded) return nullptr;
 
     return std::static_pointer_cast<T>(iface);
 }
+
+template <Ir77GUID* T>
+std::shared_ptr<IIr77GUID const> make_shared_uuid() {
+    return std::shared_ptr<IIr77GUID const>(T, [](auto*) {});
+}
+
+template <Ir77GUID* T>
+void seat_shared_uuid(std::shared_ptr<IIr77GUID const>& uid) {
+    uid.reset(static_cast<IIr77GUID const*>(T), [](auto*) {});
+}
+
 }  // namespace NSIr77RT

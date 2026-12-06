@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <map>
 #include <memory>
@@ -17,8 +18,6 @@ class Ir77Operand : public IIr77Operand {
     Ir77Operand() = default;
 
     std::shared_ptr<IIr77Return const> IsEmpty() const {
-        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Operand has been sealed.");
-
         if (m_operand.size() == 0) {
             return Ir77RETURN<Ir77True>();
         } else {
@@ -44,10 +43,16 @@ class Ir77Operand : public IIr77Operand {
 
     virtual std::shared_ptr<IIr77Return const> SetIndexed(std::uint64_t const& at, std::shared_ptr<IIr77Enlisted const>& obj) = 0;
 
+    // reading stays allowed once sealed -- sealing only stops writes
     std::shared_ptr<IIr77Return const> GetIndexed(std::uint64_t const& at, std::shared_ptr<IIr77Enlisted const>& obj) const {
-        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Operand has been sealed.");
+        auto found = m_operand.find(at);
 
-        obj = m_operand.at(at);
+        if (found == m_operand.end()) {
+            obj = nullptr;
+            return Ir77RETURN<Ir77KeyNotFound>(this, "Operand slot is empty.");
+        }
+
+        obj = found->second;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }

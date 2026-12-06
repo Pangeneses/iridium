@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "../dictionary/IDIIr77MPVM.hpp"
@@ -38,17 +39,17 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:
-    std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDIIr77Dictionary>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) {
-        uid.reset(reinterpret_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
+        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
         t = m_enlisted;
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -65,7 +66,7 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) {
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -105,12 +106,12 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDIr77MPVM>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDIr77MPVM>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -135,9 +136,26 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
    public:
     IIr77GUID const* Collection() const { return const_cast<IIr77GUID*>(static_cast<IIr77GUID const*>(&GUIDIr77MPVM)); }
 
-    IIr77GUID const* Member(std::string const& member) const { return m_index.at(member); }
+    // the GUID registered under a name -- throws std::out_of_range when the name isn't in this dictionary
+    IIr77GUID const* Member(std::string const& member) const {
+        auto found = m_index.find(member);
+
+        if (found == m_index.end()) throw std::out_of_range{"IDIr77MPVM: unknown member '" + member + "'"};
+
+        return found->second;
+    }
 
     std::map<std::string, IIr77GUID const*> const& Index() const { return m_index; }
+
+    // the name a GUID is registered under -- throws std::out_of_range when the GUID isn't in this dictionary
+    std::string const& Name(IIr77GUID const& uid) const {
+        for (auto const& [name, member] : m_index)
+            if (*member == uid) return name;
+
+        std::string str{};
+        uid.ToString(str);
+        throw std::out_of_range{"IDIr77MPVM: unknown GUID " + str};
+    }
 
     // ── Data ─────────────────────────────────────────────────────
    private:
@@ -161,4 +179,4 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
     };
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

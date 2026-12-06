@@ -37,13 +37,13 @@ typedef struct IIr77Stack : virtual public IIr77Enlisted {
 
     virtual std::shared_ptr<IIr77Return const> ReverseIterator(std::shared_ptr<IIr77Iterator const>& itt) = 0;
 
-    virtual std::shared_ptr<IIr77Return const> SetAccess(IsLocking const& access);
+    virtual std::shared_ptr<IIr77Return const> SetAccess(IsLocking const& access) = 0;
 
-    virtual std::shared_ptr<IIr77Return const> GetAccess(IsLocking& access);
+    virtual std::shared_ptr<IIr77Return const> GetAccess(IsLocking& access) const = 0;
 
     virtual std::shared_ptr<IIr77Return const> InvalidateStack(std::shared_ptr<IIr77Return const>& condition) = 0;
 
-    virtual std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) = 0;
+    virtual std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const = 0;
 
     virtual ~IIr77Stack() = default;
 

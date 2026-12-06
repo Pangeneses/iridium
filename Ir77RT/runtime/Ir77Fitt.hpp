@@ -84,13 +84,11 @@ class Ir77Fitt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     }
 
     std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const {
-        if (!m_valid) {
-            return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
-        } else {
-            condition = m_invalidation_condition;
+        condition = m_invalidation_condition;
 
-            return Ir77RETURN<Ir77True>();
-        }
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        return Ir77RETURN<Ir77False>();
     }
 
     std::shared_ptr<IIr77Return const> IttBegin() {
@@ -103,28 +101,19 @@ class Ir77Fitt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> IttMove(std::int32_t& mov) {
+    // mov steps from the current position -- the result may land on end() (end of stack), never past it
+    std::shared_ptr<IIr77Return const> IttMove(std::int32_t const& mov) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
         if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
 
         if (!mov) return Ir77RETURN<Ir77InvalidArgument>(this, "Move is zero.");
 
-        if (!(m_itt >= m_data->begin() && m_itt <= m_data->end())) {
-            m_itt = m_data->begin();
-        }
+        std::int64_t at = static_cast<std::int64_t>(m_itt - m_data->begin()) + mov;
 
-        uint32_t step = mov / std::abs(mov);
+        if (at < 0 || at > static_cast<std::int64_t>(m_data->size())) return Ir77RETURN<Ir77OutOfRange>();
 
-        std::vector<Ir77Operation>::iterator jtt{};
-
-        for (jtt = m_itt; mov != 0; jtt += step) {
-            if (jtt < m_data->begin() || jtt > m_data->end()) return Ir77RETURN<Ir77OutOfRange>();
-
-            mov -= step;
-        }
-
-        m_itt = jtt;
+        m_itt = m_data->begin() + at;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -134,7 +123,7 @@ class Ir77Fitt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
 
         if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
 
-        if ((m_data->size() - at) < 1) return Ir77RETURN<Ir77OutOfRange>();
+        if (at >= m_data->size()) return Ir77RETURN<Ir77OutOfRange>();
 
         m_itt = m_data->begin();
 
@@ -149,10 +138,6 @@ class Ir77Fitt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
         if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
 
         if (m_itt == m_data->end()) return Ir77RETURN<Ir77OutOfRange>();
-
-        if (!(m_itt >= m_data->begin() && m_itt <= m_data->end())) {
-            m_itt = m_data->begin();
-        }
 
         current = *m_itt;
 
@@ -184,24 +169,9 @@ class Ir77Fitt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     // ── Data ─────────────────────────────────────────────────────
    private:
     friend Ir77Stack;
-
-    Ir77GUID m_enlisted_uuid{};
-
-    std::chrono::system_clock::time_point m_enlisted{};
-
-    std::chrono::system_clock::time_point m_delisted{};
-
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
-
-    std::string m_message{""};
-
-    bool m_valid{true};
-
-    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
-
     std::shared_ptr<std::vector<Ir77Operation>> m_data;
 
     std::vector<Ir77Operation>::iterator m_itt{};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

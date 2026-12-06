@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "../../Ir77RT/dictionary/IDIIr77MPVM.hpp"
@@ -12,6 +13,7 @@
 #include "../../Ir77RT/interface/IIr77Return.hpp"
 
 #include "../../Ir77RT/runtime/Ir77GUID.hpp"
+#include "../../Ir77RT/runtime/Ir77Enlisted.hpp"
 #include "../../Ir77RT/runtime/Ir77Return.hpp"
 
 using namespace NSIr77RT;
@@ -33,7 +35,7 @@ inline Ir77GUID GUIDOPIr77Hex{(static_cast<unsigned __int128>(0x95E8C95A02FB41D2
 inline Ir77GUID GUIDOPIr77TextBlobA{(static_cast<unsigned __int128>(0xB48B773CE5074C67) << 64) | 0x87C1166C7032E4D1};
 inline Ir77GUID GUIDOPIr77TextBlobW{(static_cast<unsigned __int128>(0xB06B2D4E4E49433E) << 64) | 0x929626970B18DCA8};
 
-class IDOPIr77TBASIC : public IIr77Dictionary, public std::enable_shared_from_this<IDOPIr77TBASIC> {
+class IDOPIr77TBASIC : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDOPIr77TBASIC> {
    public:
     IDOPIr77TBASIC() {
         m_enlisted = std::chrono::system_clock::now();
@@ -47,17 +49,17 @@ class IDOPIr77TBASIC : public IIr77Dictionary, public std::enable_shared_from_th
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:
-    std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDIIr77Dictionary>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> MemberUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDOPIr77TBasic>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) {
+    std::shared_ptr<IIr77Return const> CollectionUuid(std::shared_ptr<IIr77GUID const>& uid) const {
         seat_shared_uuid<&GUIDOPIr77TBasic>(uid);
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -82,26 +84,29 @@ class IDOPIr77TBASIC : public IIr77Dictionary, public std::enable_shared_from_th
    public:
     IIr77GUID const* Collection() const { return const_cast<IIr77GUID*>(static_cast<IIr77GUID const*>(&GUIDOPIr77TBasic)); }
 
-    IIr77GUID const* Member(std::string const& member) const { return m_index.at(member); }
+    // the GUID registered under a name -- throws std::out_of_range when the name isn't in this dictionary
+    IIr77GUID const* Member(std::string const& member) const {
+        auto found = m_index.find(member);
+
+        if (found == m_index.end()) throw std::out_of_range{"IDOPIr77TBASIC: unknown member '" + member + "'"};
+
+        return found->second;
+    }
 
     std::map<std::string, IIr77GUID const*> const& Index() const { return m_index; }
 
+    // the name a GUID is registered under -- throws std::out_of_range when the GUID isn't in this dictionary
+    std::string const& Name(IIr77GUID const& uid) const {
+        for (auto const& [name, member] : m_index)
+            if (*member == uid) return name;
+
+        std::string str{};
+        uid.ToString(str);
+        throw std::out_of_range{"IDOPIr77TBASIC: unknown GUID " + str};
+    }
+
     // ── Data ─────────────────────────────────────────────────────
    private:
-    Ir77GUID m_enlisted_uuid{};
-
-    std::chrono::system_clock::time_point m_enlisted{};
-
-    std::chrono::system_clock::time_point m_delisted{};
-
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
-
-    std::string m_message{""};
-
-    bool m_valid{true};
-
-    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
-
     std::map<std::string, IIr77GUID const*> m_index{
         {"GUIDOPIr77TBasic", &GUIDOPIr77TBasic},
         {"GUIDOPIr77AlphaNumeric", &GUIDOPIr77AlphaNumeric},

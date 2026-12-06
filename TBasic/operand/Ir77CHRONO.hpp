@@ -20,8 +20,8 @@
 #include "../../Ir77RT/runtime/Ir77Operand.hpp"
 #include "../../Ir77RT/runtime/Ir77Return.hpp"
 
-#include "../../Ir77RT/operand/Ir77MPVMOP.hpp"
-#include "IDIIr77MPVM.hpp"
+#include "../../Ir77RT/variable/Ir77VAR.hpp"
+#include "../../Ir77RT/dictionary/IDIIr77MPVM.hpp"
 
 using namespace NSIr77RT;
 
@@ -81,11 +81,16 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
    public:
     std::shared_ptr<IIr77Return const> SetIndexed(std::uint64_t const& at, std::shared_ptr<IIr77Enlisted const>& obj) {
-        auto raw = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(obj).get());
+        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Operand has been sealed.");
 
-        if (!raw.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
+        // ID_VALUE holds this operand's own type; ID_RETURN takes any result (a Boolean from a compare)
+        if (at == ID_VALUE) {
+            auto raw = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(obj).get());
 
-        m_operand.at(at) = obj;
+            if (!raw.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
+        }
+
+        m_operand[at] = obj;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -97,26 +102,26 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto rhs_mutable = std::const_pointer_cast<IIr77Operand>(rhs);
 
-        auto raw = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
+        auto raw = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
 
         if (!raw.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
 
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        lhs_mutable->SetIndexed(ID_RETURN, enlisted_rhs);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_VALUE, enlisted_rhs);
     }
 
     static std::shared_ptr<IIr77Return const> Get(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
+        // lhs's value copied into lhs's return slot -- rhs unused
         std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-        lhs->GetIndexed(ID_VALUE, enlisted_lhs);
 
-        auto rhs_mutable = std::const_pointer_cast<IIr77Operand>(rhs);
+        std::shared_ptr<IIr77Return const> got = lhs->GetIndexed(ID_VALUE, enlisted_lhs);
 
-        rhs_mutable->SetIndexed(ID_RETURN, enlisted_lhs);
+        if (got->ID() != GUIDIr77OperationSucceeded) return got;
 
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
+
+        return lhs_mutable->SetIndexed(ID_RETURN, enlisted_lhs);
     }
 
     static std::shared_ptr<IIr77Return const> Equal(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
@@ -126,9 +131,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
         std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
         rhs->GetIndexed(ID_VALUE, enlisted_rhs);
 
-        auto raw_lhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
+        auto raw_lhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
 
-        auto raw_rhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
+        auto raw_rhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
 
         if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
 
@@ -136,7 +141,7 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        std::shared_ptr<Ir77MPVMOP<Ir77Boolean>> ret = std::make_shared<Ir77MPVMOP<Ir77Boolean>>();
+        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
 
         if (raw_lhs->Get() == raw_rhs->Get()) {
             ret->Set(true);
@@ -144,11 +149,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
             ret->Set(false);
         }
 
-        auto ret_immutable = std::reinterpret_pointer_cast<IIr77Enlisted const>(std::const_pointer_cast<IIr77Operand const>(ret));
+        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
 
-        lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
     }
 
     static std::shared_ptr<IIr77Return const> Not(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
@@ -158,9 +161,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
         std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
         rhs->GetIndexed(ID_VALUE, enlisted_rhs);
 
-        auto raw_lhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
+        auto raw_lhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
 
-        auto raw_rhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
+        auto raw_rhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
 
         if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
 
@@ -168,7 +171,7 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        std::shared_ptr<Ir77MPVMOP<Ir77Boolean>> ret = std::make_shared<Ir77MPVMOP<Ir77Boolean>>();
+        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
 
         if (raw_lhs->Get() != raw_rhs->Get()) {
             ret->Set(true);
@@ -176,11 +179,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
             ret->Set(false);
         }
 
-        auto ret_immutable = std::reinterpret_pointer_cast<IIr77Enlisted const>(std::const_pointer_cast<IIr77Operand const>(ret));
+        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
 
-        lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
     }
 
     static std::shared_ptr<IIr77Return const> Lesser(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
@@ -190,9 +191,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
         std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
         rhs->GetIndexed(ID_VALUE, enlisted_rhs);
 
-        auto raw_lhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
+        auto raw_lhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
 
-        auto raw_rhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
+        auto raw_rhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
 
         if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
 
@@ -200,7 +201,7 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        std::shared_ptr<Ir77MPVMOP<Ir77Boolean>> ret = std::make_shared<Ir77MPVMOP<Ir77Boolean>>();
+        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
 
         if (raw_lhs->Get() < raw_rhs->Get()) {
             ret->Set(true);
@@ -208,11 +209,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
             ret->Set(false);
         }
 
-        auto ret_immutable = std::reinterpret_pointer_cast<IIr77Enlisted const>(std::const_pointer_cast<IIr77Operand const>(ret));
+        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
 
-        lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
     }
 
     static std::shared_ptr<IIr77Return const> Greater(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
@@ -222,9 +221,9 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
         std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
         rhs->GetIndexed(ID_VALUE, enlisted_rhs);
 
-        auto raw_lhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
+        auto raw_lhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
 
-        auto raw_rhs = QueryAs<IIr77MPVMOP<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
+        auto raw_rhs = QueryAs<IIr77VAR<Ir77TimePoint>>(GUIDOPIr77TimePoint, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
 
         if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
 
@@ -232,7 +231,7 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        std::shared_ptr<Ir77MPVMOP<Ir77Boolean>> ret = std::make_shared<Ir77MPVMOP<Ir77Boolean>>();
+        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
 
         if (raw_lhs->Get() > raw_rhs->Get()) {
             ret->Set(true);
@@ -240,44 +239,24 @@ class Ir77CHRONO : public Ir77Enlisted, public Ir77Operand, public std::enable_s
             ret->Set(false);
         }
 
-        auto ret_immutable = std::reinterpret_pointer_cast<IIr77Enlisted const>(std::const_pointer_cast<IIr77Operand const>(ret));
+        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
 
-        lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
     }
 
     static std::shared_ptr<IIr77Return const> Current(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
         auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
 
-        auto tp = std::make_shared<Ir77MPVMOP<Ir77TimePoint>>();
+        auto tp = std::make_shared<Ir77VAR<Ir77TimePoint>>();
 
         tp->Set(std::chrono::system_clock::now());
 
-        auto tp_immutable = std::const_pointer_cast<const IIr77Enlisted>(tp);
+        auto tp_immutable = std::shared_ptr<IIr77Enlisted const>(tp);
 
-        lhs_mutable->SetIndexed(ID_RETURN, tp_immutable);
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        return lhs_mutable->SetIndexed(ID_VALUE, tp_immutable);
     }
 
    private:
-    Ir77GUID m_enlisted_uuid{};
-
-    std::chrono::system_clock::time_point m_enlisted{};
-
-    std::chrono::system_clock::time_point m_delisted{};
-
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
-
-    std::string m_message{""};
-
-    bool m_valid{true};
-
-    bool m_sealed{false};
-
-    std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
-
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
 
     std::mutex g_persist_mutex;

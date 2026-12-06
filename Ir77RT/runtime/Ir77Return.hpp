@@ -1,7 +1,10 @@
 #pragma once
 
 #include <chrono>
+#include <format>
 #include <memory>
+#include <stdexcept>
+#include <string>
 
 #include "../dictionary/IDIr77RET.hpp"
 
@@ -208,7 +211,12 @@ std::shared_ptr<IIr77Return const> Ir77RETURN(IIr77Enlisted const* sender = g_nu
     if (sender) {
         std::shared_ptr<void> obj;
         Ir77GUID enlisted_id{(static_cast<unsigned __int128>(0xC052EA89334C43AE) << 64) | 0x9F976D7E354FC406};
-        const_cast<IIr77Enlisted*>(sender)->QueryInterface(enlisted_id, obj);
+        // a sender not owned by a shared_ptr (on the stack, or still in its constructor) can't hand out shared_from_this -- the return goes out without a sender
+        try {
+            const_cast<IIr77Enlisted*>(sender)->QueryInterface(enlisted_id, obj);
+        } catch (std::bad_weak_ptr const&) {
+            obj = nullptr;
+        }
         if (obj) {
             shared->PublicSetSender(std::static_pointer_cast<IIr77Enlisted const>(obj));
         }
@@ -248,7 +256,7 @@ class Ir77Return : public IIr77Return, public std::enable_shared_from_this<Ir77R
     }
 
     std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
-        uid.reset(reinterpret_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
 
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
@@ -371,17 +379,15 @@ class Ir77Return : public IIr77Return, public std::enable_shared_from_this<Ir77R
     std::shared_ptr<IIr77Return const> IsInvalid() const {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Invalidated.");
 
-        return Ir77RETURN<Ir77True>();
+        return Ir77RETURN<Ir77False>();
     }
 
     std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) {
-        if (!m_valid)
-            return Ir77RETURN<Ir77Invalidated>(this, "Invalidated.");
+        condition = m_invalidation_condition;
 
-        else
-            condition = m_invalidation_condition;
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Invalidated.");
 
-        return Ir77RETURN<Ir77True>();
+        return Ir77RETURN<Ir77False>();
     }
 
    public:

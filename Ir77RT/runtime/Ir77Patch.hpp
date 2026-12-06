@@ -97,9 +97,21 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
             if (fitt_mut->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
                 return Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack.");
 
-            operation.ret = m_implementation.at(operation.op)(operation.lhs, operation.rhs);
+            auto implementation = m_implementation.find(operation.op);
 
-            if (operation.ret->ID() == GUIDIr77OperationSucceeded) {
+            if (implementation == m_implementation.end()) {
+                std::shared_ptr<IIr77Return const> invalidated = Ir77RETURN<Ir77InvalidOperation>(this, "No operation patched for this operand and opcode.");
+
+                fitt_mut->InvalidateIterator(invalidated);
+
+                stack_mut->InvalidateStack(invalidated);
+
+                return invalidated;
+            }
+
+            operation.ret = implementation->second(operation.lhs, operation.rhs);
+
+            if (operation.ret->ID() != GUIDIr77OperationSucceeded) {
                 std::shared_ptr<IIr77Return const> invalidated = Ir77RETURN<Ir77OperationFailed>(this, "Could not perform operation #.");
 
                 fitt_mut->InvalidateIterator(invalidated);
@@ -117,4 +129,4 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
     std::map<Ir77Operator, Ir7Execute> m_implementation{};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT
