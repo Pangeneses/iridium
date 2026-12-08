@@ -85,15 +85,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVGeometry : public Ir77Enlisted, public IIr77PVGeometry, public std::enable_shared_from_this<Ir77PVGeometry> {
    public:
-    Ir77PVGeometry() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVGeometry() {}
 
     // Ir77PVInit releases this first of the three -- its buffers are shared with Transfer, which frees them after the device wait
     ~Ir77PVGeometry() {

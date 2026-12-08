@@ -85,15 +85,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVInit : public Ir77Enlisted, public IIr77PVInit, public std::enable_shared_from_this<Ir77PVInit> {
    public:
-    Ir77PVInit() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVInit() {}
 
     // DestroyRenderer normally ran already; ReleaseDevices is a no-op the second time
     ~Ir77PVInit() {

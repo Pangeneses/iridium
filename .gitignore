@@ -74,3 +74,4 @@ compile_commands.json
 # Emacs
 *~
 \#*\#
+Projects/*/mongodb/data/

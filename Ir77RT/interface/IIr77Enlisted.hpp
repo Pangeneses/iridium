@@ -15,13 +15,13 @@ typedef struct IIr77Enlisted {
 
     virtual std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const = 0;
 
-    virtual std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const = 0;
+    virtual std::shared_ptr<IIr77Return const> EnlistedUuid(Ir77GUID& uid) const = 0;
 
-    virtual std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const = 0;
+    virtual std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::steady_clock::time_point& t) const = 0;
 
     virtual std::shared_ptr<IIr77Return const> Delist(std::shared_ptr<IIr77Return const>& condition) = 0;
 
-    virtual std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t,
+    virtual std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::steady_clock::time_point& t,
                                                               std::shared_ptr<IIr77Return const>& condition) const = 0;
 
     virtual std::shared_ptr<IIr77Return const> SetSender(std::shared_ptr<IIr77Enlisted const>& sender) = 0;
@@ -42,8 +42,8 @@ typedef struct IIr77Enlisted {
 
 }* PIr77Enlisted;
 
-static Ir77GUID GUIDQuerySucceeded{(static_cast<unsigned __int128>(0x08EE51633DE04390) << 64) | 0xAAAA2CAE6F127E59};
-static Ir77GUID GUIDQueryFailed{(static_cast<unsigned __int128>(0x33E0AA3E5AFC46E1) << 64) | 0x8207214888E2FA17};
+inline Ir77GUID GUIDQuerySucceeded{(static_cast<unsigned __int128>(0x08EE51633DE04390) << 64) | 0xAAAA2CAE6F127E59};
+inline Ir77GUID GUIDQueryFailed{(static_cast<unsigned __int128>(0x33E0AA3E5AFC46E1) << 64) | 0x8207214888E2FA17};
 
 template <typename T>
 std::shared_ptr<T> QueryAs(Ir77GUID iid, IIr77Enlisted* obj) {
@@ -54,6 +54,12 @@ std::shared_ptr<T> QueryAs(Ir77GUID iid, IIr77Enlisted* obj) {
     if (obj->QueryInterface(iid, iface) != GUIDQuerySucceeded) return nullptr;
 
     return std::static_pointer_cast<T>(iface);
+}
+
+// const objects: QueryInterface only reads (it hands out shared_from_this), so the cast lives here once instead of at every call site
+template <typename T>
+std::shared_ptr<T const> QueryAs(Ir77GUID iid, IIr77Enlisted const* obj) {
+    return QueryAs<T>(iid, const_cast<IIr77Enlisted*>(obj));
 }
 
 template <Ir77GUID* T>

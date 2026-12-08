@@ -28,8 +28,8 @@ inline Ir77GUID GUIDIr77OperationConflict{(static_cast<unsigned __int128>(0x8030
 inline Ir77GUID GUIDIr77OperationSucceeded{(static_cast<unsigned __int128>(0x6CD78C706C544EDB) << 64) | 0x8C76A83169BF7AFE};
 inline Ir77GUID GUIDIr77InvalidOperation{(static_cast<unsigned __int128>(0x04DF984D34404C03) << 64) | 0xAF65CF939BCD85E0};
 inline Ir77GUID GUIDIr77NotConfigured{(static_cast<unsigned __int128>(0x36D19823064E4F88) << 64) | 0xBC36C441B1D27410};
-inline Ir77GUID GUIDIr77AlreadyConfigure{(static_cast<unsigned __int128>(0xC11449FCD86841D3) << 64) | 0xB27EE6CA72EA11CC};
-inline Ir77GUID GUIDIr77ImproperlyConfiged{(static_cast<unsigned __int128>(0xC4246620B9FF4A96) << 64) | 0xB5D65EF203C0E881};
+inline Ir77GUID GUIDIr77AlreadyConfigured{(static_cast<unsigned __int128>(0xC11449FCD86841D3) << 64) | 0xB27EE6CA72EA11CC};
+inline Ir77GUID GUIDIr77ImproperlyConfigured{(static_cast<unsigned __int128>(0xC4246620B9FF4A96) << 64) | 0xB5D65EF203C0E881};
 inline Ir77GUID GUIDIr77ProperlyConfigured{(static_cast<unsigned __int128>(0xDF9D797ECE424C6E) << 64) | 0x953E7103CE45E269};
 inline Ir77GUID GUIDIr77OutOfMemory{(static_cast<unsigned __int128>(0x39043756CA274E8B) << 64) | 0x9BB664363443CF9A};
 inline Ir77GUID GUIDIr77OutOfRange{(static_cast<unsigned __int128>(0xC1A1E9E65B694A8A) << 64) | 0xBFF2951F514A651B};
@@ -53,17 +53,17 @@ inline Ir77GUID GUIDIr77MPVMFailed{(static_cast<unsigned __int128>(0x0A23A540031
 inline Ir77GUID GUIDIr77MPVMSucceeded{(static_cast<unsigned __int128>(0xAB7C4D183BAB45BC) << 64) | 0x8B96A1407CA08A43};
 inline Ir77GUID GUIDIr77DirDoesntExist{(static_cast<unsigned __int128>(0xC80CC92B771441A8) << 64) | 0x9471E17CD874F0AE};
 inline Ir77GUID GUIDIr77DirAlreadyExists{(static_cast<unsigned __int128>(0xDEF5D37EF0FF411A) << 64) | 0x873C65A09AED089A};
-inline Ir77GUID GUIDIr77PageAlreadyExist{(static_cast<unsigned __int128>(0xA85AA7481A314C0A) << 64) | 0xB19D7C850FFC960C};
+inline Ir77GUID GUIDIr77PageAlreadyExists{(static_cast<unsigned __int128>(0xA85AA7481A314C0A) << 64) | 0xB19D7C850FFC960C};
 inline Ir77GUID GUIDIr77NoFileOpen{(static_cast<unsigned __int128>(0x51312ED8FBE84B2B) << 64) | 0xA36F0D3CEB2EBB76};
 inline Ir77GUID GUIDIr77FileDoesntExist{(static_cast<unsigned __int128>(0x73DECBE27CE14CB7) << 64) | 0x9ECC3413119492F6};
-inline Ir77GUID GUIDIr77FileAlreadyExist{(static_cast<unsigned __int128>(0x74F793901CA14AD8) << 64) | 0xB5352964112AA7AA};
+inline Ir77GUID GUIDIr77FileAlreadyExists{(static_cast<unsigned __int128>(0x74F793901CA14AD8) << 64) | 0xB5352964112AA7AA};
 inline Ir77GUID GUIDIr77FileHandleOpen{(static_cast<unsigned __int128>(0x36A0A7EB59944BE5) << 64) | 0x97B0E7F14AC420E2};
 inline Ir77GUID GUIDIr77FileBadFormatting{(static_cast<unsigned __int128>(0xB3B467CEE47F4557) << 64) | 0xB3457DA5F594249B};
 
 class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this<IDIr77Return> {
    public:
     IDIr77Return() {
-        m_enlisted = std::chrono::system_clock::now();
+        m_enlisted = std::chrono::steady_clock::now();
 
         try {
             m_enlisted_uuid.Generate();
@@ -80,12 +80,12 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
-        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(Ir77GUID& uid) const {
+        uid = m_enlisted_uuid;
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::steady_clock::time_point& t) const {
         t = m_enlisted;
         return nullptr;
     }
@@ -95,12 +95,12 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
 
         m_invalidation_condition = condition;
 
-        m_delisted = std::chrono::system_clock::now();
+        m_delisted = std::chrono::steady_clock::now();
 
         return nullptr;
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::steady_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -197,9 +197,9 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
    private:
     Ir77GUID m_enlisted_uuid{};
 
-    std::chrono::system_clock::time_point m_enlisted{};
+    std::chrono::steady_clock::time_point m_enlisted{};
 
-    std::chrono::system_clock::time_point m_delisted{};
+    std::chrono::steady_clock::time_point m_delisted{};
 
     std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
 
@@ -224,8 +224,8 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         {"GUIDIr77OperationSucceeded", &GUIDIr77OperationSucceeded},
         {"GUIDIr77InvalidOperation", &GUIDIr77InvalidOperation},
         {"GUIDIr77NotConfigured", &GUIDIr77NotConfigured},
-        {"GUIDIr77AlreadyConfigure", &GUIDIr77AlreadyConfigure},
-        {"GUIDIr77ImproperlyConfiged", &GUIDIr77ImproperlyConfiged},
+        {"GUIDIr77AlreadyConfigured", &GUIDIr77AlreadyConfigured},
+        {"GUIDIr77ImproperlyConfigured", &GUIDIr77ImproperlyConfigured},
         {"GUIDIr77ProperlyConfigured", &GUIDIr77ProperlyConfigured},
         {"GUIDIr77MPVMError", &GUIDIr77MPVMError},
         {"GUIDIr77OutOfMemory", &GUIDIr77OutOfMemory},
@@ -249,10 +249,10 @@ class IDIr77Return : public IIr77Dictionary, public std::enable_shared_from_this
         {"GUIDIr77MPVMSucceeded", &GUIDIr77MPVMSucceeded},
         {"GUIDIr77DirDoesntExist", &GUIDIr77DirDoesntExist},
         {"GUIDIr77DirAlreadyExists", &GUIDIr77DirAlreadyExists},
-        {"GUIDIr77PageAlreadyExist", &GUIDIr77PageAlreadyExist},
+        {"GUIDIr77PageAlreadyExists", &GUIDIr77PageAlreadyExists},
         {"GUIDIr77NoFileOpen", &GUIDIr77NoFileOpen},
         {"GUIDIr77FileDoesntExist", &GUIDIr77FileDoesntExist},
-        {"GUIDIr77FileAlreadyExist", &GUIDIr77FileAlreadyExist},
+        {"GUIDIr77FileAlreadyExists", &GUIDIr77FileAlreadyExists},
         {"GUIDIr77FileHandleOpen", &GUIDIr77FileHandleOpen},
         {"GUIDIr77FileBadFormatting", &GUIDIr77FileBadFormatting},
     };

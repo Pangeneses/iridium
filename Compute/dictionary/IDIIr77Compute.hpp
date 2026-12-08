@@ -29,15 +29,7 @@ inline Ir77GUID GUIDIIr77Program{(static_cast<unsigned __int128>(0xAC0349CB9434C
 
 class IDIIr77Compute : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIIr77Compute> {
    public:
-    IDIIr77Compute() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIIr77Compute() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

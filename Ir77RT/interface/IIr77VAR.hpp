@@ -39,9 +39,9 @@ struct IIr77VAR : virtual public IIr77Enlisted {
 
     virtual void Set(T::type in) = 0;
 
-    virtual T::type Get() = 0;
+    virtual T::type Get() const = 0;
 
-    virtual Ir77VARType RAWType() = 0;
+    virtual Ir77VARType RAWType() const = 0;
 
     virtual ~IIr77VAR() = default;
 };

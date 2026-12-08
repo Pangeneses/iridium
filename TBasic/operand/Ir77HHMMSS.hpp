@@ -20,22 +20,16 @@
 #include "../../Ir77RT/runtime/Ir77Operand.hpp"
 #include "../../Ir77RT/runtime/Ir77Return.hpp"
 
-#include "../../Ir77RT/variable/Ir77VAR.hpp"
+#include "../../Ir77RT/runtime/Ir77VAR.hpp"
+
+#include "Ir77ValueOps.hpp"
 
 using namespace NSIr77RT;
 
 namespace NSIr77TBasic {
-class Ir77HHMMSS : public Ir77Enlisted, public Ir77Operand, public std::enable_shared_from_this<Ir77HHMMSS> {
+class Ir77HHMMSS : public Ir77Operand, public std::enable_shared_from_this<Ir77HHMMSS>, public Ir77OrderOps<Ir77HHMMSS, Ir77String, &GUIDOPIr77String> {
    public:
-    Ir77HHMMSS() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77HHMMSS() {}
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
@@ -78,230 +72,28 @@ class Ir77HHMMSS : public Ir77Enlisted, public Ir77Operand, public std::enable_s
         return GUIDQuerySucceeded;
     }
 
-   public:
-    std::shared_ptr<IIr77Return const> SetIndexed(std::uint64_t const& at, std::shared_ptr<IIr77Enlisted const>& obj) {
-        if (m_sealed) return Ir77RETURN<Ir77Sealed>(this, "Operand has been sealed.");
+   protected:
+    // ID_VALUE holds this operand's own value as Ir77String, checked by IsValidHHMMSS; ID_RETURN takes any result (a Boolean from a compare)
+    Ir77Layout const& Slots() const {
+        static Ir77Layout const layout{{ID_VALUE, {GUIDOPIr77String, &Ir77HHMMSS::CheckValue}}, {ID_RETURN, {GUIDIIr77Enlisted}}};
+        return layout;
+    }
 
-        // ID_VALUE holds this operand's own type; ID_RETURN takes any result (a Boolean from a compare)
-        if (at == ID_VALUE) {
-            auto raw = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(obj).get());
+    // ID_VALUE's rule -- typed is already the Ir77String VAR, the layout checked it
+    static std::shared_ptr<IIr77Return const> CheckValue(std::shared_ptr<void> const& typed) {
+        auto raw = std::static_pointer_cast<IIr77VAR<Ir77String>>(typed);
 
-            if (!raw.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-            try {
-                IsValidHHMMSS(raw->Get());
-            } catch (std::domain_error) {
-                return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid Operand.");
-            }
+        try {
+            IsValidHHMMSS(raw->Get());
+        } catch (std::domain_error const&) {
+            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid Operand.");
         }
-
-        m_operand[at] = obj;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
    public:
-    static std::shared_ptr<IIr77Return const> Assign(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
-        rhs->GetIndexed(ID_VALUE, enlisted_rhs);
-
-        auto raw = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
-
-        if (!raw.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-        try {
-            IsValidHHMMSS(raw->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid Operand.");
-        }
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        return lhs_mutable->SetIndexed(ID_VALUE, enlisted_rhs);
-    }
-
-    static std::shared_ptr<IIr77Return const> Get(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        // lhs's value copied into lhs's return slot -- rhs unused
-        std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-
-        std::shared_ptr<IIr77Return const> got = lhs->GetIndexed(ID_VALUE, enlisted_lhs);
-
-        if (got->ID() != GUIDIr77OperationSucceeded) return got;
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        return lhs_mutable->SetIndexed(ID_RETURN, enlisted_lhs);
-    }
-
-    static std::shared_ptr<IIr77Return const> Equal(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-        lhs->GetIndexed(ID_VALUE, enlisted_lhs);
-
-        std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
-        rhs->GetIndexed(ID_VALUE, enlisted_rhs);
-
-        auto raw_lhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
-
-        auto raw_rhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
-
-        if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-
-        if (!raw_rhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-        try {
-            IsValidHHMMSS(raw_lhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-        }
-
-        try {
-            IsValidHHMMSS(raw_rhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-        }
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
-
-        if (raw_lhs->Get() == raw_rhs->Get()) {
-            ret->Set(true);
-        } else {
-            ret->Set(false);
-        }
-
-        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
-
-        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-    }
-
-    static std::shared_ptr<IIr77Return const> Not(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-        lhs->GetIndexed(ID_VALUE, enlisted_lhs);
-
-        std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
-        rhs->GetIndexed(ID_VALUE, enlisted_rhs);
-
-        auto raw_lhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
-
-        auto raw_rhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
-
-        if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-
-        if (!raw_rhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-        try {
-            IsValidHHMMSS(raw_lhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-        }
-
-        try {
-            IsValidHHMMSS(raw_rhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-        }
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
-
-        if (raw_lhs->Get() != raw_rhs->Get()) {
-            ret->Set(true);
-        } else {
-            ret->Set(false);
-        }
-
-        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
-
-        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-    }
-
-    static std::shared_ptr<IIr77Return const> Lesser(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-        lhs->GetIndexed(ID_VALUE, enlisted_lhs);
-
-        std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
-        rhs->GetIndexed(ID_VALUE, enlisted_rhs);
-
-        auto raw_lhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
-
-        auto raw_rhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
-
-        if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-
-        if (!raw_rhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-        try {
-            IsValidHHMMSS(raw_lhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-        }
-
-        try {
-            IsValidHHMMSS(raw_rhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-        }
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
-
-        if (raw_lhs->Get() < raw_rhs->Get()) {
-            ret->Set(true);
-        } else {
-            ret->Set(false);
-        }
-
-        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
-
-        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-    }
-
-    static std::shared_ptr<IIr77Return const> Greater(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
-        std::shared_ptr<IIr77Enlisted const> enlisted_lhs;
-        lhs->GetIndexed(ID_VALUE, enlisted_lhs);
-
-        std::shared_ptr<IIr77Enlisted const> enlisted_rhs;
-        rhs->GetIndexed(ID_VALUE, enlisted_rhs);
-
-        auto raw_lhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_lhs).get());
-
-        auto raw_rhs = QueryAs<IIr77VAR<Ir77String>>(GUIDOPIr77String, std::const_pointer_cast<IIr77Enlisted>(enlisted_rhs).get());
-
-        if (!raw_lhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-
-        if (!raw_rhs.get()) return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-
-        try {
-            IsValidHHMMSS(raw_lhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid LHS Operand.");
-        }
-
-        try {
-            IsValidHHMMSS(raw_rhs->Get());
-        } catch (std::domain_error) {
-            return Ir77RETURN<Ir77OperationFailed>(nullptr, "Invalid RHS Operand.");
-        }
-
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-
-        std::shared_ptr<Ir77VAR<Ir77Boolean>> ret = std::make_shared<Ir77VAR<Ir77Boolean>>();
-
-        if (raw_lhs->Get() > raw_rhs->Get()) {
-            ret->Set(true);
-        } else {
-            ret->Set(false);
-        }
-
-        auto ret_immutable = std::shared_ptr<IIr77Enlisted const>(ret);
-
-        return lhs_mutable->SetIndexed(ID_RETURN, ret_immutable);
-    }
-
-    static std::shared_ptr<IIr77Return const> Current(std::shared_ptr<IIr77Operand const> lhs, std::shared_ptr<IIr77Operand const> rhs) {
+    static std::shared_ptr<IIr77Return const> Current(std::shared_ptr<IIr77Operand> const& lhs, std::shared_ptr<IIr77Operand const> const& rhs) {
         std::time_t t = std::time(nullptr);
 
         std::tm now{};
@@ -331,8 +123,7 @@ class Ir77HHMMSS : public Ir77Enlisted, public Ir77Operand, public std::enable_s
 
         auto result_immutable = std::shared_ptr<IIr77Enlisted const>(result);
 
-        auto lhs_mutable = std::const_pointer_cast<IIr77Operand>(lhs);
-        return lhs_mutable->SetIndexed(ID_VALUE, result_immutable);
+        return lhs->SetIndexed(ID_VALUE, result_immutable);
     }
 
     static void IsValidHHMMSS(std::string const& hhmmss) {

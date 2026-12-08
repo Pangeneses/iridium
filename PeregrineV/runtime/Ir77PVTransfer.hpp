@@ -51,15 +51,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVTransfer : public Ir77Enlisted, public IIr77PVTransfer, public std::enable_shared_from_this<Ir77PVTransfer> {
    public:
-    Ir77PVTransfer() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVTransfer() {}
 
     // Ir77PVInit releases this after Geometry and Materials, before its allocator and device -- both still alive here
     ~Ir77PVTransfer() {

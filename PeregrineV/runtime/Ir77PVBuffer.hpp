@@ -46,15 +46,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVBuffer : public Ir77Enlisted, public IIr77PVBuffer, public std::enable_shared_from_this<Ir77PVBuffer> {
    public:
-    Ir77PVBuffer() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVBuffer() {}
 
     ~Ir77PVBuffer() {
         ReleaseUpload();

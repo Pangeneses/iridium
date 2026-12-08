@@ -71,14 +71,6 @@ namespace NSIr77PeregrineV {
 class Ir77PVAcceleration : public Ir77Enlisted, public IIr77PVAcceleration, public std::enable_shared_from_this<Ir77PVAcceleration> {
    public:
     Ir77PVAcceleration() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-
         m_top_slots.fill(BINDLESS_NO_SLOT);
     }
 

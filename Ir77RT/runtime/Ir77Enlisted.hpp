@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "../dictionary/IDIIr77MPVM.hpp"
 
 #include "../interface/IIr77GUID.hpp"
@@ -10,20 +12,23 @@ namespace NSIr77RT {
 
 class Ir77Enlisted : virtual public IIr77Enlisted {
    public:
-    Ir77Enlisted() = default;
+    Ir77Enlisted() {
+        m_enlisted_uuid.Generate();
+        m_enlisted = std::chrono::steady_clock::now();
+    }
 
    public:
     virtual std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const = 0;
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
-        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(Ir77GUID& uid) const {
+        uid = m_enlisted_uuid;
 
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::steady_clock::time_point& t) const {
         t = m_enlisted;
 
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
@@ -32,18 +37,16 @@ class Ir77Enlisted : virtual public IIr77Enlisted {
     }
 
     std::shared_ptr<IIr77Return const> Delist(std::shared_ptr<IIr77Return const>& condition) {
-        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Operand has been invalidated.");
-
-        m_valid = false;
+        if (!m_valid.exchange(false)) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
         m_invalidation_condition = condition;
 
-        m_delisted = std::chrono::system_clock::now();
+        m_delisted = std::chrono::steady_clock::now();
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::steady_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -54,15 +57,15 @@ class Ir77Enlisted : virtual public IIr77Enlisted {
     }
 
     std::shared_ptr<IIr77Return const> SetSender(std::shared_ptr<IIr77Enlisted const>& sender) {
-        m_sender = sender;
-
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        m_sender = sender;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
     std::shared_ptr<IIr77Return const> GetSender(std::shared_ptr<IIr77Enlisted const>& sender) const {
-        sender = m_sender;
+        sender = m_sender.lock();
 
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
@@ -70,9 +73,9 @@ class Ir77Enlisted : virtual public IIr77Enlisted {
     }
 
     std::shared_ptr<IIr77Return const> SetSenderMsg(std::string const& msg) {
-        m_message = msg;
-
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        m_message = msg;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -95,15 +98,15 @@ class Ir77Enlisted : virtual public IIr77Enlisted {
    protected:
     Ir77GUID m_enlisted_uuid{};
 
-    std::chrono::system_clock::time_point m_enlisted{};
+    std::chrono::steady_clock::time_point m_enlisted{};
 
-    std::chrono::system_clock::time_point m_delisted{};
+    std::chrono::steady_clock::time_point m_delisted{};
 
-    std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
+    std::weak_ptr<IIr77Enlisted const> m_sender{};
 
     std::string m_message{""};
 
-    bool m_valid{true};
+    std::atomic<bool> m_valid{true};
 
     std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
 };

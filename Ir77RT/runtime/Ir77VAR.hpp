@@ -1,7 +1,9 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
+#include <vector>
 #include <chrono>
 #include <memory>
 
@@ -22,7 +24,7 @@ struct Ir77Object {
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Object; };
 };
 struct Ir77UUID {
-    using type = std::shared_ptr<IIr77GUID>;
+    using type = Ir77GUID;
     static IIr77GUID* M_UUID() { return &GUIDOPIr77UUID; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UUID; };
 };
@@ -117,36 +119,36 @@ struct Ir77System {
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77System; };
 };
 struct Ir77Tag {
-    using type = struct {
-        std::shared_ptr<IIr77GUID> uid;
+    using type = struct Ir77TagValue {
+        Ir77GUID uid;
         std::string path;
     };
     static IIr77GUID* M_UUID() { return &GUIDOPIr77Tag; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Tag; };
 };
 struct Ir77TaggedObject {
-    using type = struct {
-        Ir77Tag tag;
+    using type = struct Ir77TaggedObjectValue {
+        Ir77Tag::type tag;
         std::shared_ptr<void> obj;
     };
     static IIr77GUID* M_UUID() { return &GUIDOPIr77TaggedObject; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77TaggedObject; };
 };
 struct Ir77TaggedEnlisted {
-    using type = struct {
-        Ir77Tag tag;
-        Ir77System system;
+    using type = struct Ir77TaggedEnlistedValue {
+        Ir77Tag::type tag;
+        Ir77System::type system;
     };
     static IIr77GUID* M_UUID() { return &GUIDOPIr77TaggedEnlisted; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77TaggedEnlisted; };
 };
 struct Ir77CollectObject {
-    using type = std::vector<Ir77TaggedObject>;
+    using type = std::vector<Ir77TaggedObject::type>;
     static IIr77GUID* M_UUID() { return &GUIDOPIr77CollectObject; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77CollectObject; };
 };
 struct Ir77CollectEnlisted {
-    using type = std::vector<Ir77TaggedEnlisted>;
+    using type = std::vector<Ir77TaggedEnlisted::type>;
     static IIr77GUID* M_UUID() { return &GUIDOPIr77CollectEnlisted; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77CollectEnlisted; };
 };
@@ -159,21 +161,13 @@ struct Ir77RetVar {
 template <typename T>
 class Ir77VAR : public Ir77Enlisted, public IIr77VAR<T>, public std::enable_shared_from_this<Ir77VAR<T>> {
    public:
-    Ir77VAR() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
+    Ir77VAR() {}
 
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    void Set(T::type in) { m_data = std::move(in); }
 
-    void Set(T::type in) { m_data = in; }
+    T::type Get() const { return m_data; }
 
-    T::type Get() { return m_data; }
-
-    Ir77VARType RAWType() { return T::M_RAW(); }
+    Ir77VARType RAWType() const { return T::M_RAW(); }
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
@@ -203,9 +197,6 @@ class Ir77VAR : public Ir77Enlisted, public IIr77VAR<T>, public std::enable_shar
     Ir77GUID QueryInterface(Ir77GUID iid, std::shared_ptr<void>& obj) {
         if (iid == GUIDIIr77Enlisted)
             obj = std::shared_ptr<IIr77Enlisted>(this->shared_from_this(), static_cast<IIr77Enlisted*>(this));
-
-        else if (iid == GUIDIr77VAR)
-            obj = std::shared_ptr<IIr77VAR<T>>(this->shared_from_this(), static_cast<IIr77VAR<T>*>(this));
 
         else if (iid == *static_cast<Ir77GUID const*>(T::M_UUID()))
             obj = std::shared_ptr<IIr77VAR<T>>(this->shared_from_this(), static_cast<IIr77VAR<T>*>(this));

@@ -24,15 +24,7 @@ inline Ir77GUID GUIDIr77Windows{(static_cast<unsigned __int128>(0x28FFC68D056C49
 
 class IDIr77Windows : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIr77Windows> {
    public:
-    IDIr77Windows() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIr77Windows() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

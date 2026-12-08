@@ -34,15 +34,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVPipelineCPT : public Ir77Enlisted, public IIr77PVPipelineCPT, public std::enable_shared_from_this<Ir77PVPipelineCPT> {
    public:
-    Ir77PVPipelineCPT() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument const&) {
-            throw;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVPipelineCPT() {}
 
     // the owner waits for the device to go idle before releasing pipelines
     ~Ir77PVPipelineCPT() {

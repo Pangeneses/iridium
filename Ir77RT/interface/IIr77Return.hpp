@@ -2,7 +2,6 @@
 
 #include <memory>
 
-#include "../interface/IIr77GUID.hpp"
 #include "../interface/IIr77Enlisted.hpp"
 
 namespace NSIr77RT {
@@ -13,11 +12,9 @@ typedef struct IIr77Return : virtual public IIr77Enlisted {
 
     virtual Ir77GUID GID() const = 0;
 
-    virtual std::shared_ptr<IIr77Return const> InvalidateReturn(std::shared_ptr<IIr77Return const>& condition) = 0;
-
     virtual std::shared_ptr<IIr77Return const> IsInvalid() const = 0;
 
-    virtual std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) = 0;
+    virtual std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const = 0;
 
     virtual ~IIr77Return() = default;
 

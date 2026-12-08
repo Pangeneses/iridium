@@ -1,6 +1,11 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <exception>
 #include <map>
+#include <memory>
+#include <vector>
 
 #include "../dictionary/IDIIr77MPVM.hpp"
 #include "../dictionary/IDIr77MPVM.hpp"
@@ -19,15 +24,7 @@ namespace NSIr77RT {
 
 class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_shared_from_this<Ir77Patch> {
    public:
-    Ir77Patch() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Patch() {}
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
@@ -70,15 +67,35 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
         return GUIDQuerySucceeded;
     }
 
-    std::shared_ptr<IIr77Return const> AddOperation(Ir77Operator op, Ir7Execute execute) {
+    std::shared_ptr<IIr77Return const> AddOperation(Ir77Operator op, Ir77Execute execute) {
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
         if (execute == nullptr) return Ir77RETURN<Ir77InvalidOperation>(this, "Invalid function pointer.");
 
-        if (!m_implementation.contains(op)) m_implementation.emplace(op, execute);
+        // a second registration for the same pair is a configuration mistake, not a success
+        if (!m_implementation.emplace(op, std::move(execute)).second)
+            return Ir77RETURN<Ir77AlreadyConfigured>(this, "Operation already patched for this operand and opcode.");
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
+    }
+
+    // every patched operand/opcode pair -- the source for the server's metadata
+    std::shared_ptr<IIr77Return const> Operations(std::vector<Ir77Operator>& ops) const {
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        ops.clear();
+        ops.reserve(m_implementation.size());
+
+        for (auto const& [op, execute] : m_implementation) ops.push_back(op);
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
     std::shared_ptr<IIr77Return const> Forward(std::shared_ptr<IIr77Stack const>& stack) {
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        if (!stack) return Ir77RETURN<Ir77InvalidPointer>(this, "Null stack.");
+
         std::shared_ptr<IIr77Iterator const> fitt{};
 
         auto stack_mut = std::const_pointer_cast<IIr77Stack>(stack);
@@ -87,46 +104,67 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
             return Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire iterator.");
         }
 
+        // Sealed -> Running: the owner can't read the stack until EndRun hands it back
+        std::shared_ptr<IIr77Return const> running = stack_mut->BeginRun();
+
+        if (running->ID() != GUIDIr77OperationSucceeded) return running;
+
         auto fitt_mut = std::const_pointer_cast<IIr77Iterator>(fitt);
+
+        // every way out of the run goes through here: Running -> Complete / Failed
+        auto end_run = [&](std::shared_ptr<IIr77Return const> condition) -> std::shared_ptr<IIr77Return const> {
+            if (condition->ID() != GUIDIr77OperationSucceeded) fitt_mut->Delist(condition);
+
+            stack_mut->EndRun(condition);
+
+            return condition;
+        };
 
         std::int32_t step{1};
 
+        // pass 1: every operation must be patched before any of them runs -- no half-run stacks
         for (fitt_mut->IttBegin(); fitt_mut->IttEndOfStack()->ID() != GUIDIr77True; fitt_mut->IttMove(step)) {
             Ir77Operation operation{};
 
             if (fitt_mut->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
-                return Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack.");
+                return end_run(Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack."));
 
-            auto implementation = m_implementation.find(operation.op);
-
-            if (implementation == m_implementation.end()) {
-                std::shared_ptr<IIr77Return const> invalidated = Ir77RETURN<Ir77InvalidOperation>(this, "No operation patched for this operand and opcode.");
-
-                fitt_mut->InvalidateIterator(invalidated);
-
-                stack_mut->InvalidateStack(invalidated);
-
-                return invalidated;
-            }
-
-            operation.ret = implementation->second(operation.lhs, operation.rhs);
-
-            if (operation.ret->ID() != GUIDIr77OperationSucceeded) {
-                std::shared_ptr<IIr77Return const> invalidated = Ir77RETURN<Ir77OperationFailed>(this, "Could not perform operation #.");
-
-                fitt_mut->InvalidateIterator(invalidated);
-
-                stack_mut->InvalidateStack(invalidated);
-
-                return operation.ret;
-            }
+            if (!m_implementation.contains(operation.op))
+                return end_run(Ir77RETURN<Ir77InvalidOperation>(this, "No operation patched for this operand and opcode."));
         }
 
-        return Ir77RETURN<Ir77OperationSucceeded>();
+        // pass 2: run -- index follows the iterator so each return goes back to its own operation
+        std::size_t index{0};
+
+        for (fitt_mut->IttBegin(); fitt_mut->IttEndOfStack()->ID() != GUIDIr77True; fitt_mut->IttMove(step), ++index) {
+            Ir77Operation operation{};
+
+            if (fitt_mut->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
+                return end_run(Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack."));
+
+            // operand internals throw; nothing gets past here, or the stack is stuck in Running forever
+            try {
+                operation.ret = m_implementation.at(operation.op)(operation.lhs, operation.rhs);
+            } catch (std::exception const& e) {
+                operation.ret = Ir77RETURN<Ir77OperationFailed>(this, e.what());
+            } catch (...) {
+                operation.ret = Ir77RETURN<Ir77OperationFailed>(this, "Operation threw an unknown exception.");
+            }
+
+            if (!operation.ret) operation.ret = Ir77RETURN<Ir77OperationFailed>(this, "Operation returned no condition.");
+
+            // every return is kept with its operation, the failing one included
+            stack_mut->SetOperationReturn(index, operation.ret);
+
+            // the operation's own return is the failure condition -- it says what actually went wrong
+            if (operation.ret->ID() != GUIDIr77OperationSucceeded) return end_run(operation.ret);
+        }
+
+        return end_run(Ir77RETURN<Ir77OperationSucceeded>());
     }
 
    private:
-    std::map<Ir77Operator, Ir7Execute> m_implementation{};
+    std::map<Ir77Operator, Ir77Execute> m_implementation{};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

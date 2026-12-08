@@ -44,15 +44,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVDescriptorSet : public Ir77Enlisted, public IIr77PVDescriptorSet, public std::enable_shared_from_this<Ir77PVDescriptorSet> {
    public:
-    Ir77PVDescriptorSet() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVDescriptorSet() {}
 
     // the owner waits for the device to go idle before releasing this; destroying the pool frees the set
     ~Ir77PVDescriptorSet() {

@@ -42,15 +42,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVOverlay : public Ir77Enlisted, public IIr77PVOverlay, public std::enable_shared_from_this<Ir77PVOverlay> {
    public:
-    Ir77PVOverlay() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVOverlay() {}
 
     ~Ir77PVOverlay() {
         if (!m_device) return;

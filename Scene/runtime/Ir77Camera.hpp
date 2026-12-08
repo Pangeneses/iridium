@@ -46,15 +46,7 @@ class Ir77Camera : public Ir77Enlisted, public IIr77Camera, public std::enable_s
     };
 
    public:
-    Ir77Camera() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Camera() {}
 
     ~Ir77Camera() {}
 

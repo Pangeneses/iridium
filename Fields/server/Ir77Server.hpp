@@ -87,14 +87,6 @@ namespace NSIr77Fields {
 class Ir77Server : public Ir77Enlisted, public std::enable_shared_from_this<Ir77Server> {
    public:
     Ir77Server() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-
         m_field = std::static_pointer_cast<IIr77Field>(std::make_shared<Ir77Field>());
 
         if (m_empty_parser.parse(std::string_view{"{}"}).get(m_empty_args) != simdjson::SUCCESS)  // what a handler sees when a message has no "args"

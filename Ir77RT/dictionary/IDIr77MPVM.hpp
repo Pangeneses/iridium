@@ -23,12 +23,11 @@ inline Ir77GUID GUIDIr77Stack{(static_cast<unsigned __int128>(0x82E72E0FB4494DA9
 inline Ir77GUID GUIDIr77Fitt{(static_cast<unsigned __int128>(0xC994E14454874611) << 64) | 0xB15D8F15051345E1};
 inline Ir77GUID GUIDIr77Ritt{(static_cast<unsigned __int128>(0x46DE15BA0D15459B) << 64) | 0x89231A7C4E2AB8E2};
 inline Ir77GUID GUIDIr77Patch{(static_cast<unsigned __int128>(0xEE28CBF4B8D643FC) << 64) | 0x9238E51474694073};
-inline Ir77GUID GUIDIr77Iterable{(static_cast<unsigned __int128>(0x012C44D632074504) << 64) | 0xB3225A952FDE3992};
 
 class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<IDIr77MPVM> {
    public:
     IDIr77MPVM() {
-        m_enlisted = std::chrono::system_clock::now();
+        m_enlisted = std::chrono::steady_clock::now();
 
         try {
             m_enlisted_uuid.Generate();
@@ -44,12 +43,12 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
-        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(Ir77GUID& uid) const {
+        uid = m_enlisted_uuid;
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::steady_clock::time_point& t) const {
         t = m_enlisted;
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -61,12 +60,12 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
 
         m_invalidation_condition = condition;
 
-        m_delisted = std::chrono::system_clock::now();
+        m_delisted = std::chrono::steady_clock::now();
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::steady_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -161,9 +160,9 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
    private:
     Ir77GUID m_enlisted_uuid{};
 
-    std::chrono::system_clock::time_point m_enlisted{};
+    std::chrono::steady_clock::time_point m_enlisted{};
 
-    std::chrono::system_clock::time_point m_delisted{};
+    std::chrono::steady_clock::time_point m_delisted{};
 
     std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
 
@@ -175,8 +174,8 @@ class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<I
 
     std::map<std::string, IIr77GUID const*> m_index{
         {"GUIDIr77MPVM", &GUIDIr77MPVM}, {"GUIDIr77Stack", &GUIDIr77Stack}, {"GUIDIr77Fitt", &GUIDIr77Fitt},
-        {"GUIDIr77Ritt", &GUIDIr77Ritt}, {"GUIDIr77Patch", &GUIDIr77Patch}, {"GUIDIr77Iterable", &GUIDIr77Iterable},
+        {"GUIDIr77Ritt", &GUIDIr77Ritt}, {"GUIDIr77Patch", &GUIDIr77Patch},
     };
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

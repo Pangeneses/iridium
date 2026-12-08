@@ -37,15 +37,7 @@ inline Ir77GUID GUIDOPIr77TextBlobW{(static_cast<unsigned __int128>(0xB06B2D4E4E
 
 class IDOPIr77TBASIC : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDOPIr77TBASIC> {
    public:
-    IDOPIr77TBASIC() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDOPIr77TBASIC() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

@@ -75,15 +75,7 @@ namespace NSIr77Scene {
 // =============================================================================================================================================
 class Ir77Edit : public Ir77Enlisted, public IIr77Edit, public std::enable_shared_from_this<Ir77Edit> {
    public:
-    Ir77Edit() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Edit() {}
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {

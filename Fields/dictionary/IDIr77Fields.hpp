@@ -28,15 +28,7 @@ inline Ir77GUID GUIDIr77Field{(static_cast<unsigned __int128>(0x52BC14AB8F5B44BA
 
 class IDIr77Fields : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIr77Fields> {
    public:
-    IDIr77Fields() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIr77Fields() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

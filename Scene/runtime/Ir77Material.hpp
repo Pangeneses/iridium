@@ -51,15 +51,7 @@ class Ir77Material : public Ir77Enlisted, public IIr77Material, public std::enab
     };
 
    public:
-    Ir77Material() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Material() {}
 
     ~Ir77Material() {}
 

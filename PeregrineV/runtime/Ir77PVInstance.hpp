@@ -26,15 +26,7 @@ namespace NSIr77PeregrineV {
 
 class Ir77PVInstance : public Ir77Enlisted, public IIr77PVInstance, public std::enable_shared_from_this<Ir77PVInstance> {
    public:
-    Ir77PVInstance() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVInstance() {}
 
     ~Ir77PVInstance() { vkDestroyInstance(m_instance, nullptr); }
 

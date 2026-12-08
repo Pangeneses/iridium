@@ -41,11 +41,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVDevice : public Ir77Enlisted, public IIr77PVDevice, public std::enable_shared_from_this<Ir77PVDevice> {
    public:
-    Ir77PVDevice() {
-        m_enlisted_uuid.Generate();
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVDevice() {}
 
     ~Ir77PVDevice() {
         if (m_upload_pool != VK_NULL_HANDLE) vkDestroyCommandPool(m_device, m_upload_pool, nullptr);

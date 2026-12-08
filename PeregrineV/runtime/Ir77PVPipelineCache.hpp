@@ -75,15 +75,7 @@ namespace NSIr77PeregrineV {
 // =============================================================================================================================================
 class Ir77PVPipelineCache : public Ir77Enlisted, public IIr77PVPipelineCache, public std::enable_shared_from_this<Ir77PVPipelineCache> {
    public:
-    Ir77PVPipelineCache() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77PVPipelineCache() {}
 
     ~Ir77PVPipelineCache() {
         if (!m_device || m_cache == VK_NULL_HANDLE) return;

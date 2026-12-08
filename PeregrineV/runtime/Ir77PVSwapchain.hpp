@@ -43,14 +43,6 @@ namespace NSIr77PeregrineV {
 class Ir77PVSwapchain : public Ir77Enlisted, public IIr77PVSwapchain, public std::enable_shared_from_this<Ir77PVSwapchain> {
    public:
     Ir77PVSwapchain() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-
         // UINT32_MAX = "the window decides the extent" until the surface is queried
         m_capabilities.currentExtent.width = UINT32_MAX;
         m_capabilities.currentExtent.height = UINT32_MAX;

@@ -49,7 +49,7 @@ inline Ir77GUID GUIDOPIr77RetVar{(static_cast<unsigned __int128>(0x436FD47728ED4
 class IDIr77VAR : public IIr77Dictionary, public std::enable_shared_from_this<IDIr77VAR> {
    public:
     IDIr77VAR() {
-        m_enlisted = std::chrono::system_clock::now();
+        m_enlisted = std::chrono::steady_clock::now();
 
         try {
             m_enlisted_uuid.Generate();
@@ -65,12 +65,12 @@ class IDIr77VAR : public IIr77Dictionary, public std::enable_shared_from_this<ID
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedUuid(std::shared_ptr<IIr77GUID const>& uid) const {
-        uid.reset(static_cast<IIr77GUID const*>(&m_enlisted_uuid), [](auto*) {});
+    std::shared_ptr<IIr77Return const> EnlistedUuid(Ir77GUID& uid) const {
+        uid = m_enlisted_uuid;
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::system_clock::time_point& t) const {
+    std::shared_ptr<IIr77Return const> EnlistedChrono(std::chrono::steady_clock::time_point& t) const {
         t = m_enlisted;
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -82,12 +82,12 @@ class IDIr77VAR : public IIr77Dictionary, public std::enable_shared_from_this<ID
 
         m_invalidation_condition = condition;
 
-        m_delisted = std::chrono::system_clock::now();
+        m_delisted = std::chrono::steady_clock::now();
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::system_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
+    std::shared_ptr<IIr77Return const> DelistedChrono(std::chrono::steady_clock::time_point& t, std::shared_ptr<IIr77Return const>& condition) const {
         t = m_delisted;
 
         condition = m_invalidation_condition;
@@ -182,9 +182,9 @@ class IDIr77VAR : public IIr77Dictionary, public std::enable_shared_from_this<ID
    private:
     Ir77GUID m_enlisted_uuid{};
 
-    std::chrono::system_clock::time_point m_enlisted{};
+    std::chrono::steady_clock::time_point m_enlisted{};
 
-    std::chrono::system_clock::time_point m_delisted{};
+    std::chrono::steady_clock::time_point m_delisted{};
 
     std::shared_ptr<IIr77Enlisted const> m_sender{nullptr};
 

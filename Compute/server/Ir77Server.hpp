@@ -80,14 +80,6 @@ namespace NSIr77Compute {
 class Ir77Server : public Ir77Enlisted, public std::enable_shared_from_this<Ir77Server> {
    public:
     Ir77Server() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-
         m_device = std::static_pointer_cast<IIr77Device>(std::make_shared<Ir77Device>());
 
         m_program = std::static_pointer_cast<IIr77Program>(std::make_shared<Ir77Program>());

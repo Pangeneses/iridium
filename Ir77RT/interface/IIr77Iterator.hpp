@@ -14,10 +14,6 @@ struct IIr77Return;
 typedef struct IIr77Iterator : virtual public IIr77Enlisted {
     IIr77Iterator() = default;
 
-    virtual std::shared_ptr<IIr77Return const> InvalidateIterator(std::shared_ptr<IIr77Return const>& condition) = 0;
-
-    virtual std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const = 0;
-
     virtual std::shared_ptr<IIr77Return const> IttBegin() = 0;
 
     virtual std::shared_ptr<IIr77Return const> IttMove(std::int32_t const& mov) = 0;

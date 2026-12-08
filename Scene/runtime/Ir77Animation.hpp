@@ -70,15 +70,7 @@ class Ir77Animation : public Ir77Enlisted, public IIr77Animation, public std::en
     };
 
    public:
-    Ir77Animation() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Animation() {}
 
     ~Ir77Animation() {}
 

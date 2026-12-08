@@ -42,15 +42,7 @@ inline Ir77GUID GUIDIr77Animation{(static_cast<unsigned __int128>(0xA9EDD8CFC675
 
 class IDIr77Scene : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIr77Scene> {
    public:
-    IDIr77Scene() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIr77Scene() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

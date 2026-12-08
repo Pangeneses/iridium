@@ -23,15 +23,7 @@ inline Ir77GUID GUIDIr77TBASIC{(static_cast<unsigned __int128>(0x17981EE95A6149A
 
 class IDIr7TBASIC : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIr7TBASIC> {
    public:
-    IDIr7TBASIC() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIr7TBASIC() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

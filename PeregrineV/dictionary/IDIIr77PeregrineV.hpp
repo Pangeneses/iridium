@@ -49,15 +49,7 @@ inline Ir77GUID GUIDIIr77PVCEF{(static_cast<unsigned __int128>(0x50C4C87A4D8A41B
 
 class IDIIr77PeregrineV : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIIr77PeregrineV> {
    public:
-    IDIIr77PeregrineV() {
-        m_enlisted = std::chrono::system_clock::now();
-
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-    }
+    IDIIr77PeregrineV() {}
 
     // ── IIr77Enlisted ────────────────────────────────────────────
    public:

@@ -100,15 +100,7 @@ class Ir77Model : public Ir77Enlisted, public IIr77Model, public std::enable_sha
     };
 
    public:
-    Ir77Model() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Model() {}
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {

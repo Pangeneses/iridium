@@ -1,6 +1,9 @@
 #pragma once
 
-#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <vector>
 
 #include "../dictionary/IDIIr77MPVM.hpp"
 #include "../dictionary/IDIr77MPVM.hpp"
@@ -10,24 +13,17 @@
 #include "../interface/IIr77Iterator.hpp"
 #include "../interface/IIr77Return.hpp"
 
-#include "../runtime/Ir77Enlisted.hpp"
 #include "../runtime/Ir77GUID.hpp"
+#include "../runtime/Ir77Enlisted.hpp"
 
 namespace NSIr77RT {
 
-class Ir77Stack;
-
+// backward over a sealed stack's operations
+// the position is an index counted from the last operation: 0 is the last operation, size() is end of stack
+// (past the first) -- valid from construction, can't dangle; IttAt counts from the last operation too
 class Ir77Ritt : public Ir77Enlisted, public IIr77Iterator, public std::enable_shared_from_this<Ir77Ritt> {
    public:
-    Ir77Ritt() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    explicit Ir77Ritt(std::shared_ptr<std::vector<Ir77Operation> const> data) : m_data(std::move(data)) {}
 
    public:
     std::shared_ptr<IIr77Return const> EnlistedAs(std::shared_ptr<IIr77GUID const>& uid) const {
@@ -71,49 +67,29 @@ class Ir77Ritt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     }
 
    public:
-    std::shared_ptr<IIr77Return const> InvalidateIterator(std::shared_ptr<IIr77Return const>& condition) {
-        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
-
-        m_valid = false;
-
-        m_invalidation_condition = condition;
-
-        m_delisted = std::chrono::system_clock::now();
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
-    }
-
-    std::shared_ptr<IIr77Return const> IsInvalid(std::shared_ptr<IIr77Return const>& condition) const {
-        condition = m_invalidation_condition;
-
-        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
-
-        return Ir77RETURN<Ir77False>();
-    }
-
     std::shared_ptr<IIr77Return const> IttBegin() {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
-        m_ritt = m_data->rbegin();
+        m_pos = 0;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    // mov steps from the current position -- the result may land on rend() (end of stack), never past it
+    // mov steps from the current position -- the result may land on end of stack, never past it
     std::shared_ptr<IIr77Return const> IttMove(std::int32_t const& mov) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
         if (!mov) return Ir77RETURN<Ir77InvalidArgument>(this, "Move is zero.");
 
-        std::int64_t at = static_cast<std::int64_t>(m_ritt - m_data->rbegin()) + mov;
+        std::int64_t at = static_cast<std::int64_t>(m_pos) + mov;
 
         if (at < 0 || at > static_cast<std::int64_t>(m_data->size())) return Ir77RETURN<Ir77OutOfRange>();
 
-        m_ritt = m_data->rbegin() + at;
+        m_pos = static_cast<std::size_t>(at);
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -121,25 +97,23 @@ class Ir77Ritt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     std::shared_ptr<IIr77Return const> IttAt(std::uint32_t const& at) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
         if (at >= m_data->size()) return Ir77RETURN<Ir77OutOfRange>();
 
-        m_ritt = m_data->rbegin();
-
-        m_ritt += at;
+        m_pos = at;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-    std::shared_ptr<IIr77Return const> IttCurrentOperation(Ir77Operation& operation) {
+    std::shared_ptr<IIr77Return const> IttCurrentOperation(Ir77Operation& current) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
-        if (m_ritt == m_data->rend()) return Ir77RETURN<Ir77OutOfRange>();
+        if (m_pos >= m_data->size()) return Ir77RETURN<Ir77OutOfRange>();
 
-        operation = *m_ritt;
+        current = (*m_data)[m_data->size() - 1 - m_pos];
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -147,9 +121,9 @@ class Ir77Ritt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     std::shared_ptr<IIr77Return const> IttEnd() {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
-        m_ritt = m_data->rend();
+        m_pos = m_data->size();
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
@@ -157,21 +131,23 @@ class Ir77Ritt : public Ir77Enlisted, public IIr77Iterator, public std::enable_s
     std::shared_ptr<IIr77Return const> IttEndOfStack() {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        if (m_data->empty()) return Ir77RETURN<Ir77Empty>();
+        if (Empty()) return Ir77RETURN<Ir77Empty>();
 
-        if (m_ritt == m_data->rend())
+        if (m_pos >= m_data->size())
             return Ir77RETURN<Ir77True>();
 
         else
             return Ir77RETURN<Ir77False>();
     }
 
+   private:
+    bool Empty() const { return !m_data || m_data->empty(); }
+
     // ── Data ─────────────────────────────────────────────────────
    private:
-    friend Ir77Stack;
-    std::shared_ptr<std::vector<Ir77Operation>> m_data;
+    std::shared_ptr<std::vector<Ir77Operation> const> m_data{};
 
-    std::vector<Ir77Operation>::reverse_iterator m_ritt{};
+    std::size_t m_pos{0};
 };
 
-}  // namespace NSIr77RT
+}  // namespace NSIr77RT

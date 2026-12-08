@@ -37,15 +37,7 @@ namespace NSIr77Compute {
 // =============================================================================================================================================
 class Ir77Program : public Ir77Enlisted, public IIr77Program, public std::enable_shared_from_this<Ir77Program> {
    public:
-    Ir77Program() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-    }
+    Ir77Program() {}
 
     ~Ir77Program() {
         m_cancel = true;

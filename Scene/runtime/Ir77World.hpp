@@ -125,14 +125,6 @@ class Ir77World : public Ir77Enlisted, public IIr77World, public std::enable_sha
 
    public:
     Ir77World() {
-        try {
-            m_enlisted_uuid.Generate();
-        } catch (std::invalid_argument a) {
-            throw a;
-        }
-
-        m_enlisted = std::chrono::system_clock::now();
-
         // the peers -- they never see World. Entities come with the scene.
         m_view = std::static_pointer_cast<IIr77View>(std::make_shared<Ir77View>());
         m_lighting = std::static_pointer_cast<IIr77Lighting>(std::make_shared<Ir77Lighting>());
