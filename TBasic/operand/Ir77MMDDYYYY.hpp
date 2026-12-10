@@ -6,7 +6,6 @@
 #include <string>
 #include <tuple>
 #include <vector>
-#include <mutex>
 #include <unordered_map>
 
 #include "../../Ir77RT/dictionary/IDIr77VAR.hpp"
@@ -188,8 +187,6 @@ class Ir77MMDDYYYY : public Ir77Operand, public std::enable_shared_from_this<Ir7
 
    private:
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
-
-    mutable std::mutex g_persist_mutex;
 };
 
 }  // namespace NSIr77TBasic

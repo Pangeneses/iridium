@@ -20,102 +20,102 @@ namespace NSIr77RT {
 
 struct Ir77Object {
     using type = void*;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Object; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Object; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Object; };
 };
 struct Ir77UUID {
     using type = Ir77GUID;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77UUID; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77UUID; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UUID; };
 };
 struct Ir77Boolean {
     using type = bool;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Boolean; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Boolean; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Boolean; };
 };
 struct Ir77Char {
     using type = char;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Char; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Char; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Char; };
 };
 struct Ir77WChar {
     using type = wchar_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77WChar; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77WChar; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77WChar; };
 };
 struct Ir77String {
     using type = std::string;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77String; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77String; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77String; };
 };
 struct Ir77WString {
     using type = std::wstring;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77WString; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77WString; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77WString; };
 };
 struct Ir77UInt8 {
     using type = std::uint8_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77UInt8; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77UInt8; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UInt8; };
 };
 struct Ir77UInt16 {
     using type = std::uint16_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77UInt16; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77UInt16; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UInt16; };
 };
 struct Ir77UInt32 {
     using type = std::uint32_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77UInt32; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77UInt32; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UInt32; };
 };
 struct Ir77UInt64 {
     using type = std::uint64_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77UInt64; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77UInt64; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77UInt64; };
 };
 struct Ir77Int16 {
     using type = std::int16_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Int16; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Int16; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Int16; };
 };
 struct Ir77Int32 {
     using type = std::int32_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Int32; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Int32; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Int32; };
 };
 struct Ir77Int64 {
     using type = std::int64_t;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Int64; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Int64; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Int64; };
 };
 struct Ir77F32 {
     using type = float;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77F32; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77F32; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77F32; };
 };
 struct Ir77F64 {
     using type = double;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77F64; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77F64; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77F64; };
 };
 struct Ir77F128 {
     using type = long double;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77F128; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77F128; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77F128; };
 };
 struct Ir77Data {
     using type = std::vector<std::byte>;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Data; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Data; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Data; };
 };
 struct Ir77TimePoint {
     using type = std::chrono::system_clock::time_point;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77TimePoint; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77TimePoint; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77TimePoint; };
 };
 struct Ir77System {
     using type = std::shared_ptr<IIr77Enlisted const>;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77System; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77System; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77System; };
 };
 struct Ir77Tag {
@@ -123,7 +123,7 @@ struct Ir77Tag {
         Ir77GUID uid;
         std::string path;
     };
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77Tag; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77Tag; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77Tag; };
 };
 struct Ir77TaggedObject {
@@ -131,7 +131,7 @@ struct Ir77TaggedObject {
         Ir77Tag::type tag;
         std::shared_ptr<void> obj;
     };
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77TaggedObject; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77TaggedObject; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77TaggedObject; };
 };
 struct Ir77TaggedEnlisted {
@@ -139,22 +139,22 @@ struct Ir77TaggedEnlisted {
         Ir77Tag::type tag;
         Ir77System::type system;
     };
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77TaggedEnlisted; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77TaggedEnlisted; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77TaggedEnlisted; };
 };
 struct Ir77CollectObject {
     using type = std::vector<Ir77TaggedObject::type>;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77CollectObject; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77CollectObject; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77CollectObject; };
 };
 struct Ir77CollectEnlisted {
     using type = std::vector<Ir77TaggedEnlisted::type>;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77CollectEnlisted; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77CollectEnlisted; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77CollectEnlisted; };
 };
 struct Ir77RetVar {
     using type = std::shared_ptr<IIr77Return const>;
-    static IIr77GUID* M_UUID() { return &GUIDOPIr77RetVar; };
+    static IIr77GUID const* M_UUID() { return &GUIDOPIr77RetVar; };
     static Ir77VARType M_RAW() { return Ir77VARType::Ir77RetVar; };
 };
 

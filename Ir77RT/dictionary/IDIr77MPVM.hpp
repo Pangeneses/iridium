@@ -17,12 +17,12 @@
 
 namespace NSIr77RT {
 
-inline Ir77GUID GUIDIr77MPVM{(static_cast<unsigned __int128>(0x9EDD469505CA44C5) << 64) | 0xA90F7621C8424C7B};
+inline Ir77GUID const GUIDIr77MPVM{(static_cast<unsigned __int128>(0x9EDD469505CA44C5) << 64) | 0xA90F7621C8424C7B};
 
-inline Ir77GUID GUIDIr77Stack{(static_cast<unsigned __int128>(0x82E72E0FB4494DA9) << 64) | 0xBE5828D2373DFF55};
-inline Ir77GUID GUIDIr77Fitt{(static_cast<unsigned __int128>(0xC994E14454874611) << 64) | 0xB15D8F15051345E1};
-inline Ir77GUID GUIDIr77Ritt{(static_cast<unsigned __int128>(0x46DE15BA0D15459B) << 64) | 0x89231A7C4E2AB8E2};
-inline Ir77GUID GUIDIr77Patch{(static_cast<unsigned __int128>(0xEE28CBF4B8D643FC) << 64) | 0x9238E51474694073};
+inline Ir77GUID const GUIDIr77Stack{(static_cast<unsigned __int128>(0x82E72E0FB4494DA9) << 64) | 0xBE5828D2373DFF55};
+inline Ir77GUID const GUIDIr77Fitt{(static_cast<unsigned __int128>(0xC994E14454874611) << 64) | 0xB15D8F15051345E1};
+inline Ir77GUID const GUIDIr77Ritt{(static_cast<unsigned __int128>(0x46DE15BA0D15459B) << 64) | 0x89231A7C4E2AB8E2};
+inline Ir77GUID const GUIDIr77Patch{(static_cast<unsigned __int128>(0xEE28CBF4B8D643FC) << 64) | 0x9238E51474694073};
 
 class IDIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<IDIr77MPVM> {
    public:

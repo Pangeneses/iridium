@@ -102,7 +102,7 @@ bool Report(std::string const& label, std::shared_ptr<IIr77Return const> const& 
 }
 
 // the factory hands back an IIr77Enlisted; the stack wants the IIr77Operand face of it
-std::shared_ptr<IIr77Return const> Make(std::shared_ptr<IIr77Dispatch> const& dispatch, Ir77GUID* type, Ir77ExampleOperand& out) {
+std::shared_ptr<IIr77Return const> Make(std::shared_ptr<IIr77Dispatch> const& dispatch, Ir77GUID const* type, Ir77ExampleOperand& out) {
     out.type = std::shared_ptr<IIr77GUID const>(type, [](auto*) {});
 
     std::shared_ptr<IIr77Enlisted> obj{};
@@ -167,11 +167,11 @@ std::shared_ptr<IIr77Return const> Run(std::shared_ptr<IIr77Dispatch> const& dis
 
 // each operation's own return, kept in the stack by the run -- an operation after a failure never ran and has none
 void Returns(std::shared_ptr<IIr77Stack> const& stack) {
-    std::shared_ptr<IIr77Iterator const> itt{};
+    std::shared_ptr<IIr77Iterator> itt{};
 
     if (stack->ForwardIterator(itt)->ID() != GUIDIr77OperationSucceeded) return;
 
-    auto fitt = std::const_pointer_cast<IIr77Iterator>(itt);
+    auto fitt = itt;
 
     std::size_t index{0};
 

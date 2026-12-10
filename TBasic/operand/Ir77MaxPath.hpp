@@ -3,7 +3,6 @@
 #include <chrono>
 #include <memory>
 #include <string>
-#include <mutex>
 
 #include "../../Ir77RT/dictionary/IDIr77VAR.hpp"
 
@@ -112,8 +111,6 @@ class Ir77MaxPath : public Ir77Operand, public std::enable_shared_from_this<Ir77
 
    private:
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
-
-    mutable std::mutex g_persist_mutex;
 };
 
 }  // namespace NSIr77TBasic

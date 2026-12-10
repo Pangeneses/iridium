@@ -23,7 +23,7 @@ namespace NSIr77TBasic {
 //   Lesser / Greater     (Ir77OrderOps only)
 // Values are compared as they are, or through Derived::CompareKey(value) when the operand declares one (hex by magnitude, dates by year first).
 // The slot layout already checked every value on the way in, so nothing here validates again.
-template <typename Derived, typename V, Ir77GUID* VarGuid>
+template <typename Derived, typename V, Ir77GUID const* VarGuid>
 struct Ir77ValueOps {
     static std::shared_ptr<IIr77Return const> Assign(std::shared_ptr<IIr77Operand> const& lhs, std::shared_ptr<IIr77Operand const> const& rhs) {
         // an empty slot leaves enlisted null, and Unbox reports it as the invalid side
@@ -100,7 +100,7 @@ struct Ir77ValueOps {
 };
 
 // Ir77ValueOps plus ordering, for operands whose values have one
-template <typename Derived, typename V, Ir77GUID* VarGuid>
+template <typename Derived, typename V, Ir77GUID const* VarGuid>
 struct Ir77OrderOps : public Ir77ValueOps<Derived, V, VarGuid> {
     static std::shared_ptr<IIr77Return const> Lesser(std::shared_ptr<IIr77Operand> const& lhs, std::shared_ptr<IIr77Operand const> const& rhs) {
         return Ir77OrderOps::Compare(lhs, rhs, [](auto const& l, auto const& r) { return l < r; });

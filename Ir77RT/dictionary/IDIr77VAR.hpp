@@ -17,34 +17,34 @@
 
 namespace NSIr77RT {
 
-inline Ir77GUID GUIDIr77VAR{(static_cast<unsigned __int128>(0x4246FB3759FB46A8) << 64) | 0x823643D14E94F739};
+inline Ir77GUID const GUIDIr77VAR{(static_cast<unsigned __int128>(0x4246FB3759FB46A8) << 64) | 0x823643D14E94F739};
 
-inline Ir77GUID GUIDOPIr77Object{(static_cast<unsigned __int128>(0xAE4843DA213445B7) << 64) | 0x96ADAE8728A8ED2D};
-inline Ir77GUID GUIDOPIr77UUID{(static_cast<unsigned __int128>(0x1F3F278D6CE142B6) << 64) | 0x8B5FE81AFE3E5C81};
-inline Ir77GUID GUIDOPIr77Boolean{(static_cast<unsigned __int128>(0xFFD69F47A97F4198) << 64) | 0xBC00743F174E0C89};
-inline Ir77GUID GUIDOPIr77Char{(static_cast<unsigned __int128>(0x7E402B3B4D604CA7) << 64) | 0xB6CF95231172A30D};
-inline Ir77GUID GUIDOPIr77WChar{(static_cast<unsigned __int128>(0x812949DDD7CD438B) << 64) | 0xB14157ACB54C9465};
-inline Ir77GUID GUIDOPIr77String{(static_cast<unsigned __int128>(0xDEE8C34EC51E43EF) << 64) | 0xBDE6CD7E9B07EF33};
-inline Ir77GUID GUIDOPIr77WString{(static_cast<unsigned __int128>(0x57F48E7932734BE3) << 64) | 0xA2EE2523B20088DD};
-inline Ir77GUID GUIDOPIr77UInt8{(static_cast<unsigned __int128>(0x0360D10E742C4BAB) << 64) | 0xBF14A494FF044440};
-inline Ir77GUID GUIDOPIr77UInt16{(static_cast<unsigned __int128>(0x3763A1D0BA9F4D23) << 64) | 0xB9FC6CDCB7EE7D46};
-inline Ir77GUID GUIDOPIr77UInt32{(static_cast<unsigned __int128>(0x13A2A2C3C66746E1) << 64) | 0x84A4CE836CC2481C};
-inline Ir77GUID GUIDOPIr77UInt64{(static_cast<unsigned __int128>(0x5E3EE09600A74487) << 64) | 0x91077D0A4A59EEB0};
-inline Ir77GUID GUIDOPIr77Int16{(static_cast<unsigned __int128>(0x8810B86F741A4359) << 64) | 0x9D85BA3C580EEABB};
-inline Ir77GUID GUIDOPIr77Int32{(static_cast<unsigned __int128>(0xE70909DDB79D4B9E) << 64) | 0x97A6B9B4B58294F2};
-inline Ir77GUID GUIDOPIr77Int64{(static_cast<unsigned __int128>(0x57A92FCDA01944B0) << 64) | 0x9D4F7F899A1FD31E};
-inline Ir77GUID GUIDOPIr77F32{(static_cast<unsigned __int128>(0x6453751EABF54F50) << 64) | 0xAACD1C43351A7EFA};
-inline Ir77GUID GUIDOPIr77F64{(static_cast<unsigned __int128>(0x52DE133BC53F41FB) << 64) | 0xBC462E25B8C96653};
-inline Ir77GUID GUIDOPIr77F128{(static_cast<unsigned __int128>(0xE27CB0FA4CE643DF) << 64) | 0xBDDB318B5C4E193C};
-inline Ir77GUID GUIDOPIr77Data{(static_cast<unsigned __int128>(0xB8B214482DEB4A57) << 64) | 0x9F79E47D7EB063FC};
-inline Ir77GUID GUIDOPIr77TimePoint{(static_cast<unsigned __int128>(0xACAE74B3D12E4519) << 64) | 0xB12B0460C783CDB6};
-inline Ir77GUID GUIDOPIr77System{(static_cast<unsigned __int128>(0x05F2EA48E07944A2) << 64) | 0xA984D85934D43D49};
-inline Ir77GUID GUIDOPIr77Tag{(static_cast<unsigned __int128>(0x511036B02ED54516) << 64) | 0x8758C6B605071CF8};
-inline Ir77GUID GUIDOPIr77TaggedObject{(static_cast<unsigned __int128>(0xa25e2a20c1f84ca8) << 64) | 0xbe86cf7d5415352b};
-inline Ir77GUID GUIDOPIr77TaggedEnlisted{(static_cast<unsigned __int128>(0x7AAC17CE9D754275) << 64) | 0xB3D4A78D27C06B76};
-inline Ir77GUID GUIDOPIr77CollectObject{(static_cast<unsigned __int128>(0x8e8b165602ce4e8c) << 64) | 0xb14460f001bc7631};
-inline Ir77GUID GUIDOPIr77CollectEnlisted{(static_cast<unsigned __int128>(0xA159C8C40E374037) << 64) | 0x8D6F5718B1F2AC31};
-inline Ir77GUID GUIDOPIr77RetVar{(static_cast<unsigned __int128>(0x436FD47728ED4A97) << 64) | 0x80D34DCDCA5A5CC0};
+inline Ir77GUID const GUIDOPIr77Object{(static_cast<unsigned __int128>(0xAE4843DA213445B7) << 64) | 0x96ADAE8728A8ED2D};
+inline Ir77GUID const GUIDOPIr77UUID{(static_cast<unsigned __int128>(0x1F3F278D6CE142B6) << 64) | 0x8B5FE81AFE3E5C81};
+inline Ir77GUID const GUIDOPIr77Boolean{(static_cast<unsigned __int128>(0xFFD69F47A97F4198) << 64) | 0xBC00743F174E0C89};
+inline Ir77GUID const GUIDOPIr77Char{(static_cast<unsigned __int128>(0x7E402B3B4D604CA7) << 64) | 0xB6CF95231172A30D};
+inline Ir77GUID const GUIDOPIr77WChar{(static_cast<unsigned __int128>(0x812949DDD7CD438B) << 64) | 0xB14157ACB54C9465};
+inline Ir77GUID const GUIDOPIr77String{(static_cast<unsigned __int128>(0xDEE8C34EC51E43EF) << 64) | 0xBDE6CD7E9B07EF33};
+inline Ir77GUID const GUIDOPIr77WString{(static_cast<unsigned __int128>(0x57F48E7932734BE3) << 64) | 0xA2EE2523B20088DD};
+inline Ir77GUID const GUIDOPIr77UInt8{(static_cast<unsigned __int128>(0x0360D10E742C4BAB) << 64) | 0xBF14A494FF044440};
+inline Ir77GUID const GUIDOPIr77UInt16{(static_cast<unsigned __int128>(0x3763A1D0BA9F4D23) << 64) | 0xB9FC6CDCB7EE7D46};
+inline Ir77GUID const GUIDOPIr77UInt32{(static_cast<unsigned __int128>(0x13A2A2C3C66746E1) << 64) | 0x84A4CE836CC2481C};
+inline Ir77GUID const GUIDOPIr77UInt64{(static_cast<unsigned __int128>(0x5E3EE09600A74487) << 64) | 0x91077D0A4A59EEB0};
+inline Ir77GUID const GUIDOPIr77Int16{(static_cast<unsigned __int128>(0x8810B86F741A4359) << 64) | 0x9D85BA3C580EEABB};
+inline Ir77GUID const GUIDOPIr77Int32{(static_cast<unsigned __int128>(0xE70909DDB79D4B9E) << 64) | 0x97A6B9B4B58294F2};
+inline Ir77GUID const GUIDOPIr77Int64{(static_cast<unsigned __int128>(0x57A92FCDA01944B0) << 64) | 0x9D4F7F899A1FD31E};
+inline Ir77GUID const GUIDOPIr77F32{(static_cast<unsigned __int128>(0x6453751EABF54F50) << 64) | 0xAACD1C43351A7EFA};
+inline Ir77GUID const GUIDOPIr77F64{(static_cast<unsigned __int128>(0x52DE133BC53F41FB) << 64) | 0xBC462E25B8C96653};
+inline Ir77GUID const GUIDOPIr77F128{(static_cast<unsigned __int128>(0xE27CB0FA4CE643DF) << 64) | 0xBDDB318B5C4E193C};
+inline Ir77GUID const GUIDOPIr77Data{(static_cast<unsigned __int128>(0xB8B214482DEB4A57) << 64) | 0x9F79E47D7EB063FC};
+inline Ir77GUID const GUIDOPIr77TimePoint{(static_cast<unsigned __int128>(0xACAE74B3D12E4519) << 64) | 0xB12B0460C783CDB6};
+inline Ir77GUID const GUIDOPIr77System{(static_cast<unsigned __int128>(0x05F2EA48E07944A2) << 64) | 0xA984D85934D43D49};
+inline Ir77GUID const GUIDOPIr77Tag{(static_cast<unsigned __int128>(0x511036B02ED54516) << 64) | 0x8758C6B605071CF8};
+inline Ir77GUID const GUIDOPIr77TaggedObject{(static_cast<unsigned __int128>(0xa25e2a20c1f84ca8) << 64) | 0xbe86cf7d5415352b};
+inline Ir77GUID const GUIDOPIr77TaggedEnlisted{(static_cast<unsigned __int128>(0x7AAC17CE9D754275) << 64) | 0xB3D4A78D27C06B76};
+inline Ir77GUID const GUIDOPIr77CollectObject{(static_cast<unsigned __int128>(0x8e8b165602ce4e8c) << 64) | 0xb14460f001bc7631};
+inline Ir77GUID const GUIDOPIr77CollectEnlisted{(static_cast<unsigned __int128>(0xA159C8C40E374037) << 64) | 0x8D6F5718B1F2AC31};
+inline Ir77GUID const GUIDOPIr77RetVar{(static_cast<unsigned __int128>(0x436FD47728ED4A97) << 64) | 0x80D34DCDCA5A5CC0};
 
 class IDIr77VAR : public IIr77Dictionary, public std::enable_shared_from_this<IDIr77VAR> {
    public:

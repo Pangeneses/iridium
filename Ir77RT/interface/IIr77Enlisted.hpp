@@ -42,8 +42,8 @@ typedef struct IIr77Enlisted {
 
 }* PIr77Enlisted;
 
-inline Ir77GUID GUIDQuerySucceeded{(static_cast<unsigned __int128>(0x08EE51633DE04390) << 64) | 0xAAAA2CAE6F127E59};
-inline Ir77GUID GUIDQueryFailed{(static_cast<unsigned __int128>(0x33E0AA3E5AFC46E1) << 64) | 0x8207214888E2FA17};
+inline Ir77GUID const GUIDQuerySucceeded{(static_cast<unsigned __int128>(0x08EE51633DE04390) << 64) | 0xAAAA2CAE6F127E59};
+inline Ir77GUID const GUIDQueryFailed{(static_cast<unsigned __int128>(0x33E0AA3E5AFC46E1) << 64) | 0x8207214888E2FA17};
 
 template <typename T>
 std::shared_ptr<T> QueryAs(Ir77GUID iid, IIr77Enlisted* obj) {
@@ -62,12 +62,12 @@ std::shared_ptr<T const> QueryAs(Ir77GUID iid, IIr77Enlisted const* obj) {
     return QueryAs<T>(iid, const_cast<IIr77Enlisted*>(obj));
 }
 
-template <Ir77GUID* T>
+template <Ir77GUID const* T>
 std::shared_ptr<IIr77GUID const> make_shared_uuid() {
     return std::shared_ptr<IIr77GUID const>(T, [](auto*) {});
 }
 
-template <Ir77GUID* T>
+template <Ir77GUID const* T>
 void seat_shared_uuid(std::shared_ptr<IIr77GUID const>& uid) {
     uid.reset(static_cast<IIr77GUID const*>(T), [](auto*) {});
 }

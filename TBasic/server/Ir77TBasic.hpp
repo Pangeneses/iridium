@@ -1,7 +1,11 @@
 #pragma once
 
+#include <condition_variable>
+#include <deque>
 #include <exception>
 #include <memory>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 #include "../../Ir77RT/dictionary/IDIIr77MPVM.hpp"
@@ -128,6 +132,26 @@ class Ir77TBasic : public Ir77Enlisted, public IIr77Dispatch, public std::enable
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Get}, &Ir77TextBlobW::Get);
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Equal}, &Ir77TextBlobW::Equal);
         m_patch->AddOperation({GUIDOPIr77TextBlobW, GUIDOCIr77Not}, &Ir77TextBlobW::Not);
+
+        // one worker runs every submitted stack, in the order submitted
+        m_worker = std::thread([this] { Work(); });
+    }
+
+    // stops the worker after the stack it's running; anything still queued ends Failed instead of waiting forever
+    ~Ir77TBasic() {
+        {
+            std::lock_guard<std::mutex> lock{m_queue_mutex};
+            m_stopping = true;
+        }
+
+        m_queue_ready.notify_all();
+
+        if (m_worker.joinable()) m_worker.join();
+
+        for (auto const& queued : m_queue) {
+            std::shared_ptr<IIr77Return const> aborted = Ir77RETURN<Ir77OperationFailed>(nullptr, "Ir77TBasic shut down before the stack ran.");
+            std::const_pointer_cast<IIr77Stack>(queued)->Abort(aborted);
+        }
     }
 
    public:
@@ -172,10 +196,44 @@ class Ir77TBasic : public Ir77Enlisted, public IIr77Dispatch, public std::enable
     }
 
    public:
+    // submit, then wait: the stack runs on the worker in its turn, behind anything submitted before it
     std::shared_ptr<IIr77Return const> Dispatch(std::shared_ptr<IIr77Stack const>& stack) {
+        std::shared_ptr<IIr77Return const> submitted = Submit(stack);
+
+        if (submitted->ID() != GUIDIr77OperationSucceeded) return submitted;
+
+        std::shared_ptr<IIr77Return const> waited = stack->Wait();
+
+        if (waited->ID() != GUIDIr77OperationSucceeded) return waited;
+
+        std::shared_ptr<IIr77Return const> condition{};
+
+        std::shared_ptr<IIr77Return const> ended = stack->RunCondition(condition);
+
+        if (ended->ID() != GUIDIr77OperationSucceeded) return ended;
+
+        return condition;
+    }
+
+    // Sealed -> Queued (the stack claims its operands), then onto the worker's queue
+    std::shared_ptr<IIr77Return const> Submit(std::shared_ptr<IIr77Stack const>& stack) {
         if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
-        return m_patch->Forward(stack);
+        if (!stack) return Ir77RETURN<Ir77InvalidPointer>(this, "Null stack.");
+
+        std::lock_guard<std::mutex> lock{m_queue_mutex};
+
+        if (m_stopping) return Ir77RETURN<Ir77Invalidated>(this, "Ir77TBasic is shutting down.");
+
+        std::shared_ptr<IIr77Return const> queued = std::const_pointer_cast<IIr77Stack>(stack)->Queue();
+
+        if (queued->ID() != GUIDIr77OperationSucceeded) return queued;
+
+        m_queue.push_back(stack);
+
+        m_queue_ready.notify_one();
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
     // an empty, open stack for the caller to fill, seal and hand back to Dispatch
@@ -270,11 +328,44 @@ class Ir77TBasic : public Ir77Enlisted, public IIr77Dispatch, public std::enable
     }
 
    private:
+    // the worker: take the oldest stack, run it, repeat -- until the server stops
+    void Work() {
+        for (;;) {
+            std::shared_ptr<IIr77Stack const> stack{};
+
+            {
+                std::unique_lock<std::mutex> lock{m_queue_mutex};
+
+                m_queue_ready.wait(lock, [this] { return m_stopping || !m_queue.empty(); });
+
+                if (m_stopping) return;
+
+                stack = m_queue.front();
+
+                m_queue.pop_front();
+            }
+
+            m_patch->Forward(stack);
+        }
+    }
+
+   private:
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
 
     std::shared_ptr<IDOPIr77TBASIC> m_operands_dictionary{nullptr};
 
     std::shared_ptr<IDOCIr7TBASIC> m_opcodes_dictionary{nullptr};
+
+    // submitted stacks waiting for the worker, oldest first
+    std::mutex m_queue_mutex{};
+
+    std::condition_variable m_queue_ready{};
+
+    std::deque<std::shared_ptr<IIr77Stack const>> m_queue{};
+
+    bool m_stopping{false};
+
+    std::thread m_worker{};
 };
 
 }  // namespace NSIr77TBasic

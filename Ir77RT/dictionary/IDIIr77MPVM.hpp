@@ -15,16 +15,16 @@
 
 namespace NSIr77RT {
 
-inline Ir77GUID GUIDIIr77MPVM{(static_cast<unsigned __int128>(0x9347D36C009246A9) << 64) | 0x93ADB344A22135D2};
+inline Ir77GUID const GUIDIIr77MPVM{(static_cast<unsigned __int128>(0x9347D36C009246A9) << 64) | 0x93ADB344A22135D2};
 
-inline Ir77GUID GUIDIIr77Enlisted{(static_cast<unsigned __int128>(0xC052EA89334C43AE) << 64) | 0x9F976D7E354FC406};
-inline Ir77GUID GUIDIIr77Dispatch{(static_cast<unsigned __int128>(0x53C09DF9D33C49A9) << 64) | 0x8DC2E12B514F380C};
-inline Ir77GUID GUIDIIr77Patch{(static_cast<unsigned __int128>(0xFF068938AE404482) << 64) | 0x9A01953D49250A3F};
-inline Ir77GUID GUIDIIr77Stack{(static_cast<unsigned __int128>(0x56358804686F4427) << 64) | 0x996533CAF29DD8D0};
-inline Ir77GUID GUIDIIr77Operand{(static_cast<unsigned __int128>(0x1C6B89DA779A45D6) << 64) | 0x8F4DE47B675A62F0};
-inline Ir77GUID GUIDIIr77Iterator{(static_cast<unsigned __int128>(0x1EA673B27F98480A) << 64) | 0xB9E52CAD94206539};
-inline Ir77GUID GUIDIIr77Dictionary{(static_cast<unsigned __int128>(0xEDA0BCD07ED54DE1) << 64) | 0xA97AD08DAA70563B};
-inline Ir77GUID GUIDIIr77Return{(static_cast<unsigned __int128>(0x4B8F4936CB414575) << 64) | 0x8B58952FE375F7D7};
+inline Ir77GUID const GUIDIIr77Enlisted{(static_cast<unsigned __int128>(0xC052EA89334C43AE) << 64) | 0x9F976D7E354FC406};
+inline Ir77GUID const GUIDIIr77Dispatch{(static_cast<unsigned __int128>(0x53C09DF9D33C49A9) << 64) | 0x8DC2E12B514F380C};
+inline Ir77GUID const GUIDIIr77Patch{(static_cast<unsigned __int128>(0xFF068938AE404482) << 64) | 0x9A01953D49250A3F};
+inline Ir77GUID const GUIDIIr77Stack{(static_cast<unsigned __int128>(0x56358804686F4427) << 64) | 0x996533CAF29DD8D0};
+inline Ir77GUID const GUIDIIr77Operand{(static_cast<unsigned __int128>(0x1C6B89DA779A45D6) << 64) | 0x8F4DE47B675A62F0};
+inline Ir77GUID const GUIDIIr77Iterator{(static_cast<unsigned __int128>(0x1EA673B27F98480A) << 64) | 0xB9E52CAD94206539};
+inline Ir77GUID const GUIDIIr77Dictionary{(static_cast<unsigned __int128>(0xEDA0BCD07ED54DE1) << 64) | 0xA97AD08DAA70563B};
+inline Ir77GUID const GUIDIIr77Return{(static_cast<unsigned __int128>(0x4B8F4936CB414575) << 64) | 0x8B58952FE375F7D7};
 
 class IDIIr77MPVM : public IIr77Dictionary, public std::enable_shared_from_this<IDIIr77MPVM> {
    public:

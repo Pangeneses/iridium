@@ -7,7 +7,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <mutex>
 
 #include "../../Ir77RT/dictionary/IDIr77VAR.hpp"
 
@@ -120,7 +119,5 @@ class Ir77Hex : public Ir77Operand, public std::enable_shared_from_this<Ir77Hex>
 
    private:
     std::shared_ptr<IIr77Patch> m_patch{nullptr};
-
-    std::mutex g_persist_mutex;
 };
 }  // namespace NSIr77TBasic

@@ -3,7 +3,7 @@
 #include <chrono>
 #include <format>
 #include <memory>
-#include <stdexcept>
+#include <atomic>
 #include <string>
 
 #include "../dictionary/IDIr77RET.hpp"
@@ -63,136 +63,136 @@ enum class Ir77RetEnum : unsigned int {
     Ir77FileBadFormatting = 44
 };
 struct Ir77Unknown {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77Unknown; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77Unknown; }
 };
 struct Ir77False {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77False; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77False; }
 };
 struct Ir77True {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77True; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77True; }
 };
 struct Ir77IsEqual {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77IsEqual; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77IsEqual; }
 };
 struct Ir77IsLesser {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77IsLesser; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77IsLesser; }
 };
 struct Ir77IsGreater {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77IsGreater; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77IsGreater; }
 };
 struct Ir77InvalidArgument {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77InvalidArgument; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77InvalidArgument; }
 };
 struct Ir77ValidArgument {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ValidArgument; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ValidArgument; }
 };
 struct Ir77OperationFailed {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77OperationFailed; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77OperationFailed; }
 };
 struct Ir77OperationConflict {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77OperationConflict; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77OperationConflict; }
 };
 struct Ir77OperationSucceeded {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77OperationSucceeded; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77OperationSucceeded; }
 };
 struct Ir77InvalidOperation {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77InvalidOperation; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77InvalidOperation; }
 };
 struct Ir77NotConfigured {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77NotConfigured; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77NotConfigured; }
 };
 struct Ir77AlreadyConfigured {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77AlreadyConfigured; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77AlreadyConfigured; }
 };
 struct Ir77ImproperlyConfigured {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ImproperlyConfigured; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ImproperlyConfigured; }
 };
 struct Ir77ProperlyConfigured {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ProperlyConfigured; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ProperlyConfigured; }
 };
 struct Ir77MPVMError {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77MPVMError; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77MPVMError; }
 };
 struct Ir77OutOfMemory {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77OutOfMemory; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77OutOfMemory; }
 };
 struct Ir77OutOfRange {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77OutOfRange; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77OutOfRange; }
 };
 struct Ir77KeyNotFound {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77KeyNotFound; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77KeyNotFound; }
 };
 struct Ir77InvalidPointer {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77InvalidPointer; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77InvalidPointer; }
 };
 struct Ir77InvalidInterface {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77InvalidInterface; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77InvalidInterface; }
 };
 struct Ir77InvalidToken {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77InvalidToken; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77InvalidToken; }
 };
 struct Ir77Empty {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77Empty; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77Empty; }
 };
 struct Ir77Dirty {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77Dirty; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77Dirty; }
 };
 struct Ir77Sealed {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77Sealed; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77Sealed; }
 };
 struct Ir77Invalidated {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77Invalidated; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77Invalidated; }
 };
 struct Ir77NotSystemModule {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77NotSystemModule; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77NotSystemModule; }
 };
 struct Ir77ModuleNotFound {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ModuleNotFound; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ModuleNotFound; }
 };
 struct Ir77RTClassNotFound {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77RTClassNotFound; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77RTClassNotFound; }
 };
 struct Ir77ProcessNotFound {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ProcessNotFound; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ProcessNotFound; }
 };
 struct Ir77ProcessNotComplete {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ProcessNotComplete; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ProcessNotComplete; }
 };
 struct Ir77ProcessComplete {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ProcessComplete; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ProcessComplete; }
 };
 struct Ir77ImageNotLoaded {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77ImageNotLoaded; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77ImageNotLoaded; }
 };
 struct Ir77MPVMFailed {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77MPVMFailed; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77MPVMFailed; }
 };
 struct Ir77MPVMSucceeded {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77MPVMSucceeded; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77MPVMSucceeded; }
 };
 struct Ir77DirDoesntExist {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77DirDoesntExist; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77DirDoesntExist; }
 };
 struct Ir77DirAlreadyExists {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77DirAlreadyExists; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77DirAlreadyExists; }
 };
 struct Ir77PageAlreadyExists {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77PageAlreadyExists; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77PageAlreadyExists; }
 };
 struct Ir77NoFileOpen {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77NoFileOpen; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77NoFileOpen; }
 };
 struct Ir77FileDoesntExist {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77FileDoesntExist; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77FileDoesntExist; }
 };
 struct Ir77FileAlreadyExists {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77FileAlreadyExists; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77FileAlreadyExists; }
 };
 struct Ir77FileHandleOpen {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77FileHandleOpen; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77FileHandleOpen; }
 };
 struct Ir77FileBadFormatting {
-    static IIr77GUID* MemberUUID() { return &GUIDIr77FileBadFormatting; }
+    static IIr77GUID const* MemberUUID() { return &GUIDIr77FileBadFormatting; }
 };
 template <typename T>
 class Ir77Return;
@@ -261,9 +261,7 @@ class Ir77Return : public IIr77Return, public std::enable_shared_from_this<Ir77R
     }
 
     std::shared_ptr<IIr77Return const> Delist(std::shared_ptr<IIr77Return const>& condition) {
-        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Operand has been invalidated.");
-
-        m_valid = false;
+        if (!m_valid.exchange(false)) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
 
         m_invalidation_condition = condition;
 
@@ -384,7 +382,7 @@ class Ir77Return : public IIr77Return, public std::enable_shared_from_this<Ir77R
 
     std::string m_message{""};
 
-    bool m_valid{true};
+    std::atomic<bool> m_valid{true};
 
     std::shared_ptr<IIr77Return const> m_invalidation_condition{nullptr};
 };

@@ -96,37 +96,39 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
 
         if (!stack) return Ir77RETURN<Ir77InvalidPointer>(this, "Null stack.");
 
-        std::shared_ptr<IIr77Iterator const> fitt{};
-
         auto stack_mut = std::const_pointer_cast<IIr77Stack>(stack);
 
-        if (stack_mut->ForwardIterator(fitt)->ID() != GUIDIr77OperationSucceeded) {
-            return Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire iterator.");
-        }
-
-        // Sealed -> Running: the owner can't read the stack until EndRun hands it back
+        // Queued or Sealed -> Running on this thread, which now holds the stack and every operand in it.
+        // If it fails the stack was never ours to run -- or, when an operand was held elsewhere, it has already ended Failed.
         std::shared_ptr<IIr77Return const> running = stack_mut->BeginRun();
 
         if (running->ID() != GUIDIr77OperationSucceeded) return running;
 
-        auto fitt_mut = std::const_pointer_cast<IIr77Iterator>(fitt);
+        std::shared_ptr<IIr77Iterator> fitt{};
 
-        // every way out of the run goes through here: Running -> Complete / Failed
+        // every way out of the run goes through here: Running -> Complete / Failed, operands freed
         auto end_run = [&](std::shared_ptr<IIr77Return const> condition) -> std::shared_ptr<IIr77Return const> {
-            if (condition->ID() != GUIDIr77OperationSucceeded) fitt_mut->Delist(condition);
+            if (fitt && condition->ID() != GUIDIr77OperationSucceeded) fitt->Delist(condition);
 
             stack_mut->EndRun(condition);
 
             return condition;
         };
 
+        std::shared_ptr<IIr77Return const> iterated = stack_mut->ForwardIterator(fitt);
+
+        // nothing to run is a finished run
+        if (iterated->ID() == GUIDIr77Empty) return end_run(Ir77RETURN<Ir77OperationSucceeded>());
+
+        if (iterated->ID() != GUIDIr77OperationSucceeded) return end_run(Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire iterator."));
+
         std::int32_t step{1};
 
         // pass 1: every operation must be patched before any of them runs -- no half-run stacks
-        for (fitt_mut->IttBegin(); fitt_mut->IttEndOfStack()->ID() != GUIDIr77True; fitt_mut->IttMove(step)) {
+        for (fitt->IttBegin(); fitt->IttEndOfStack()->ID() != GUIDIr77True; fitt->IttMove(step)) {
             Ir77Operation operation{};
 
-            if (fitt_mut->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
+            if (fitt->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
                 return end_run(Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack."));
 
             if (!m_implementation.contains(operation.op))
@@ -136,10 +138,10 @@ class Ir77Patch : public Ir77Enlisted, public IIr77Patch, public std::enable_sha
         // pass 2: run -- index follows the iterator so each return goes back to its own operation
         std::size_t index{0};
 
-        for (fitt_mut->IttBegin(); fitt_mut->IttEndOfStack()->ID() != GUIDIr77True; fitt_mut->IttMove(step), ++index) {
+        for (fitt->IttBegin(); fitt->IttEndOfStack()->ID() != GUIDIr77True; fitt->IttMove(step), ++index) {
             Ir77Operation operation{};
 
-            if (fitt_mut->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
+            if (fitt->IttCurrentOperation(operation)->ID() != GUIDIr77OperationSucceeded)
                 return end_run(Ir77RETURN<Ir77MPVMError>(this, "Cannot acquire operation from stack."));
 
             // operand internals throw; nothing gets past here, or the stack is stuck in Running forever

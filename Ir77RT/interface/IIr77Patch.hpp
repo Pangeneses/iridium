@@ -1,27 +1,17 @@
 #pragma once
 
-#include <functional>
 #include <memory>
 #include <vector>
 
 #include "../interface/IIr77Enlisted.hpp"
+
+#include "../types/Ir77Types.hpp"
 
 namespace NSIr77RT {
 
 struct IIr77Operand;
 struct IIr77Stack;
 struct IIr77Return;
-
-typedef struct Ir77Operator {
-    Ir77GUID operand;
-    Ir77GUID opcode;
-    bool operator<(Ir77Operator const& o) const {
-        if (opcode != o.opcode) return opcode < o.opcode;
-        return operand < o.operand;
-    }
-} Ir77Operator;
-
-using Ir77Execute = std::function<std::shared_ptr<IIr77Return const>(std::shared_ptr<IIr77Operand> const& lhs, std::shared_ptr<IIr77Operand const> const& rhs)>;
 
 typedef struct IIr77Patch : virtual public IIr77Enlisted {
     IIr77Patch() = default;

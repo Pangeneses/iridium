@@ -20,7 +20,7 @@ using namespace NSIr77RT;
 
 namespace NSIr77CEF {
 
-inline Ir77GUID GUIDIr77Windows{(static_cast<unsigned __int128>(0x28FFC68D056C4971) << 64) | 0xA3EBE7E6593290A6};
+inline Ir77GUID const GUIDIr77Windows{(static_cast<unsigned __int128>(0x28FFC68D056C4971) << 64) | 0xA3EBE7E6593290A6};
 
 class IDIr77Windows : public Ir77Enlisted, public IIr77Dictionary, public std::enable_shared_from_this<IDIr77Windows> {
    public:
@@ -91,4 +91,4 @@ class IDIr77Windows : public Ir77Enlisted, public IIr77Dictionary, public std::e
     };
 };
 
-}  // namespace NSIr77Scene
+}  // namespace NSIr77CEF
