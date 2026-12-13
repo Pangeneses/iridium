@@ -76,6 +76,7 @@ target_link_libraries(Ir77 PRIVATE
     PeregrineV
     Windows
     Ir77Scene
+    Ir77Compute
 )
 
 # iridium.json next to the executable. Development: a link, so edits apply on the next run without a build.

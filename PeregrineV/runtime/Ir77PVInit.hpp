@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -510,13 +509,7 @@ class Ir77PVInit : public Ir77Enlisted, public IIr77PVInit, public std::enable_s
 
         m_instance = std::static_pointer_cast<IIr77PVInstance>(instance);
 
-        instance->DefineAppInfo();
-
-        instance->DefineExtensions();
-
-        instance->DefineCreateInfo();
-
-        instance->DefineCreateInstance();
+        instance->CreateInstance();
 
         instance->QueryDeviceCount(m_device_count);
 

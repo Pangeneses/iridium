@@ -1,16 +1,16 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(Ir77 LANGUAGES CXX)
+project(Ir77Tensor LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# header-only: CIr77Integer.hpp, CIr77Float.hpp, CIr77Arithmetic.hpp, CIr77Buffer.hpp and CIr77Bitstream.hpp
+add_library(Ir77Tensor INTERFACE)
 
-file(GLOB_RECURSE Ir77_SOURCES "src/*.cpp" "src/*.ixx")
+target_include_directories(Ir77Tensor INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_executable(Ir77 ${Ir77_SOURCES})
+target_compile_features(Ir77Tensor INTERFACE cxx_std_20)
 
-target_include_directories(Ir77 PRIVATE header)
-
-# Enable C++20 modules
-target_compile_features(Ir77 PRIVATE cxx_std_20)
-
+# the tests, only when Tensor is built on its own
+if(PROJECT_IS_TOP_LEVEL)
+    add_executable(Ir77TensorTest test/main.cpp)
+    target_link_libraries(Ir77TensorTest PRIVATE Ir77Tensor)
+endif()

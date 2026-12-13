@@ -15,13 +15,7 @@ namespace NSIr77PeregrineV {
 typedef struct IIr77PVInstance : virtual public IIr77Enlisted {
     IIr77PVInstance() = default;
 
-    virtual std::shared_ptr<IIr77Return const> DefineAppInfo() = 0;
-
-    virtual std::shared_ptr<IIr77Return const> DefineExtensions() = 0;
-
-    virtual std::shared_ptr<IIr77Return const> DefineCreateInfo() = 0;
-
-    virtual std::shared_ptr<IIr77Return const> DefineCreateInstance() = 0;
+    virtual std::shared_ptr<IIr77Return const> CreateInstance() = 0;
 
     virtual std::shared_ptr<IIr77Return const> QueryDeviceCount(std::uint32_t& count) = 0;
 

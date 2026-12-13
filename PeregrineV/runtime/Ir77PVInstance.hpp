@@ -5,6 +5,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "../../Ir77RT/dictionary/IDIIr77MPVM.hpp"
@@ -19,6 +20,8 @@
 
 #include "../../Ir77RT/runtime/Ir77GUID.hpp"
 #include "../../Ir77RT/runtime/Ir77Enlisted.hpp"
+
+#include "../types/Ir77Types.hpp"
 
 using namespace NSIr77RT;
 
@@ -72,7 +75,48 @@ class Ir77PVInstance : public Ir77Enlisted, public IIr77PVInstance, public std::
     }
 
    public:
+    // DefineAppInfo -> DefineExtensions -> DefineCreateInfo -> DefineCreateInstance, in order; once
+    std::shared_ptr<IIr77Return const> CreateInstance() {
+        if (!m_valid) return Ir77RETURN<Ir77Invalidated>(this, "Enlisted has been invalidated.");
+
+        if (m_instance != VK_NULL_HANDLE) return Ir77RETURN<Ir77AlreadyConfigured>(this, "Ir77PVInstance: instance already created.");
+
+        std::shared_ptr<IIr77Return const> result{};
+
+        if (Failed(DefineAppInfo(), result)) return result;
+        if (Failed(DefineExtensions(), result)) return result;
+        if (Failed(DefineCreateInfo(), result)) return result;
+
+        return DefineCreateInstance();
+    }
+
+    std::shared_ptr<IIr77Return const> QueryDeviceCount(std::uint32_t& count) {
+        count = 0;
+
+        if (m_instance == VK_NULL_HANDLE) return Ir77RETURN<Ir77NotConfigured>(this, "Ir77PVInstance: CreateInstance not called.");
+
+        if (vkEnumeratePhysicalDevices(m_instance, &count, nullptr) != VK_SUCCESS)
+            return Ir77RETURN<Ir77OperationFailed>(this, "Ir77PVInstance: vkEnumeratePhysicalDevices failed.");
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
+    }
+
+    std::shared_ptr<IIr77Return const> GetInstance(VkInstance* instance) {
+        *instance = m_instance;
+
+        if (m_instance == VK_NULL_HANDLE) return Ir77RETURN<Ir77NotConfigured>(this, "Ir77PVInstance: CreateInstance not called.");
+
+        return Ir77RETURN<Ir77OperationSucceeded>();
+    }
+
+   private:
     static constexpr const char* VALIDATION_LAYERS[] = {"VK_LAYER_KHRONOS_validation"};
+
+#ifdef NDEBUG
+    static constexpr bool ENABLE_VALIDATION = false;
+#else
+    static constexpr bool ENABLE_VALIDATION = true;
+#endif
 
     std::shared_ptr<IIr77Return const> DefineAppInfo() {
         m_application_info.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -85,16 +129,13 @@ class Ir77PVInstance : public Ir77Enlisted, public IIr77PVInstance, public std::
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
 
-#ifdef NDEBUG
-    static constexpr bool ENABLE_VALIDATION = false;
-#else
-    static constexpr bool ENABLE_VALIDATION = true;
-#endif
-
     std::shared_ptr<IIr77Return const> DefineExtensions() {
         m_sdl_ext_count = 0;
 
         const char* const* sdl_exts = SDL_Vulkan_GetInstanceExtensions(&m_sdl_ext_count);
+
+        if (!sdl_exts)
+            return Ir77RETURN<Ir77NotConfigured>(this, "Ir77PVInstance: SDL_Vulkan_GetInstanceExtensions failed: " + std::string{SDL_GetError()});
 
         m_extensions = std::vector<const char*>(sdl_exts, sdl_exts + m_sdl_ext_count);
 
@@ -108,6 +149,7 @@ class Ir77PVInstance : public Ir77Enlisted, public IIr77PVInstance, public std::
         m_create_info.pApplicationInfo = &m_application_info;
         m_create_info.enabledExtensionCount = static_cast<uint32_t>(m_extensions.size());
         m_create_info.ppEnabledExtensionNames = m_extensions.data();
+
         if (ENABLE_VALIDATION) {
             m_create_info.enabledLayerCount = 1;
             m_create_info.ppEnabledLayerNames = VALIDATION_LAYERS;
@@ -118,24 +160,9 @@ class Ir77PVInstance : public Ir77Enlisted, public IIr77PVInstance, public std::
 
     std::shared_ptr<IIr77Return const> DefineCreateInstance() {
         if (vkCreateInstance(&m_create_info, nullptr, &m_instance) != VK_SUCCESS) {
-            return Ir77RETURN<Ir77NotConfigured>(this, "Ir77Vulkan: vkCreateInstance failed.");
+            m_instance = VK_NULL_HANDLE;
+            return Ir77RETURN<Ir77NotConfigured>(this, "Ir77PVInstance: vkCreateInstance failed.");
         }
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
-    }
-
-    std::shared_ptr<IIr77Return const> QueryDeviceCount(std::uint32_t& count) {
-        std::uint32_t physical_device_count = 0;
-        vkEnumeratePhysicalDevices(m_instance, &physical_device_count, nullptr);
-
-        count = physical_device_count;
-
-        return Ir77RETURN<Ir77OperationSucceeded>();
-    }
-
-   public:
-    std::shared_ptr<IIr77Return const> GetInstance(VkInstance* instance) {
-        *instance = m_instance;
 
         return Ir77RETURN<Ir77OperationSucceeded>();
     }
